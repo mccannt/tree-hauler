@@ -1,6 +1,6 @@
 # Tree Hauler
 
-[Open Tree Hauler](https://mccannt.github.io/tree-hauler/) or download docs/index.html and open it in a modern browser. It works offline. No account is required. The printable truck is an independent vector drawing modeled after the Farm Fresh truck preview. Its default size with Carmen is 90.5 × 83 × 5 mm.
+[Open Tree Hauler](https://mccannt.github.io/tree-hauler/) or download docs/index.html and open it in a modern browser. It works offline. No account is required. The printable truck is an independent vector drawing modeled after the Farm Fresh truck preview. Its default size with James is 90.5 × 83.2 × 5 mm.
 
 Use Name, Monogram or None. Preview fonts shows your own text in the bundled fonts. The upload button accepts static TTF, OTF and WOFF files. An uploaded font stays in memory for this session. Adjust lettering changes size, position, weight and the backing around the text.
 

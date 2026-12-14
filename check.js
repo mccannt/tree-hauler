@@ -13,10 +13,10 @@ import catalog from './fonts'
 import assert from 'node:assert/strict'
 async function startFonts(){
  const draw=(changes={},f=font(P))=>design({...initial,...changes},f,font(L))
- let model=draw()
+ let model=draw(); assert.equal(initial.name,'James')
  assert(!model.warn && !model.bedError)
  assert.equal(model.width.toFixed(1),'90.5')
- assert.equal(model.height.toFixed(1),'83.0')
+ assert.equal(model.height.toFixed(1),'83.2')
  assert.equal(model.z,5)
  assert(draw({dy:20}).warn)
  assert(draw({bed:'custom',bedWidth:65}).bedError)
