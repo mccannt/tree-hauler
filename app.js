@@ -20,8 +20,8 @@ $('theme').onclick=()=>{
 }
 refreshTheme()
 const fonts=new Map(),back=[],forward=[]
-const defaultTilt=.39,defaultYaw=0
-let s={...initial},model,x=defaultTilt,y=defaultYaw,zoom=1,closeUp=true,cut=false
+const defaultTilt=.815,defaultYaw=.56
+let s={...initial},model,x=defaultTilt,y=defaultYaw,zoom=1,closeUp=false,cut=false
 // Only explicit framing actions change the reference angles for 100% zoom.
 let framing={tilt:x,yaw:y}
 function fitView(){
@@ -134,7 +134,7 @@ $('minus').onclick=()=>magnify(zoom-.1);$('plus').onclick=()=>magnify(zoom+.1)
 $('front').onclick=()=>{x=y=0;fitView()}
 $('home').onclick=()=>{
   drag=null
-  closeUp=true;cut=false;refresh();$("cut").setAttribute("aria-pressed",false)
+  closeUp=false;cut=false;refresh();$("cut").setAttribute("aria-pressed",false)
   $('showBed').checked=true
   x=defaultTilt
   y=defaultYaw

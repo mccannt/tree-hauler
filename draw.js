@@ -26,7 +26,7 @@ if(!closeUp&&model.bed){
   cy=(h/2-(small?-2:13))*d
 }else{
   const [across,down]=span(model.width,model.height)
-  k=Math.min(w*.82/across,Math.max(55,h-(small?108:224))/Math.max(down,.65*model.height),9)*zoom*d
+  k=Math.min(w*.82/across,Math.max(55,h-(small?95:195))/Math.max(down,.65*model.height),9)*zoom*d
 }
 function origin(z){return [cx,cy-b*k*(z-model.z/2)]}
 if(showBed&&model.bed)plate(ctx,model,plane,origin,k,d,b)

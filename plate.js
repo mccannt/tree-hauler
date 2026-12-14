@@ -57,7 +57,7 @@ export function plate(ctx,model,plane,origin,k,d,tilt) {
   ctx.fillStyle='#24242b'
   ctx.fill(edge,'evenodd')
   ctx.setTransform(plane.a*scale,plane.b*scale,plane.c*scale,plane.d*scale,left,top)
-  ctx.fillStyle='#2d2730'
+  ctx.fillStyle='#35353e'
   ctx.fill(edge,'evenodd')
   ctx.save()
   ctx.beginPath()
@@ -76,7 +76,7 @@ export function plate(ctx,model,plane,origin,k,d,tilt) {
     for(let y=step;y<h;y+=step)if((y%(step*5)===0)===major){
       ctx.moveTo(0,H-y/unit);ctx.lineTo(W,H-y/unit)
     }
-    ctx.strokeStyle=major?'#493d48':'#39323c'
+    ctx.strokeStyle=major?'#565661':'#494953'
     ctx.lineWidth=(major?1.18:.72)*d/scale
     ctx.stroke()
   }
@@ -92,7 +92,7 @@ export function plate(ctx,model,plane,origin,k,d,tilt) {
   drawBrand(ctx)
   ctx.fillStyle='#d4d5d8'
   ctx.fillRect(W*.31,H+1,W*.25,7.6)
-  ctx.fillStyle='#2d2730'
+  ctx.fillStyle='#35353e'
   ctx.font=font(5.8,900);ctx.fillText('PLA',W*.31+10,H+6.9)
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!==1||j!==1){
     ctx.fillRect(W*.31+2+i*1.9,H+2+j*1.9,1.55,1.55)
