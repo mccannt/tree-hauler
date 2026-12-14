@@ -57,7 +57,7 @@ for(let [key,[box,...names]] of Object.entries(groups)){
  }}
 for(let i=1;i<=6;i++)$('colors').insertAdjacentHTML('beforeend','<label class=color><span></span>Slot '+i+'<input type=color id=c'+i+'></label>')
 for(let [key,title] of Object.entries(keys)){
- $('parts').insertAdjacentHTML('beforeend','<div class="row field">'+title+'<button class=push id="pick'+key+'"></button></div>')
+ $('parts').insertAdjacentHTML('beforeend','<div class="row field">'+title+'<button class="push color" id="pick'+key+'"></button></div>')
  $('pick'+key).onclick=()=>picker(key)
 }
 function picker(key){
