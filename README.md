@@ -8,7 +8,9 @@ Tap a part to assign its filament slot. Change a swatch to recolor every part us
 
 Red warnings indicate disconnected parts. Check the hanger, letter strokes and thin connections in your slicer before printing. A connected shape may still be too thin for a given nozzle. The hanger can detach if pulled too far out. A centered nameplate gets a short support under the chassis.
 
-Import the 3MF into your current plate with your usual printer selected. The file carries an explicit color on every triangle and part-level slot hints without printer, filament or process presets. In Bambu Studio keep the full color count in Simplify Colors, choose Next, match each color to a filament and select Confirm. Skip imports a single color. Compare the result with the slot legend before slicing. For a plate with matching colors already set up, select **Use existing Bambu filament slots** in the export dialog. This adds native Bambu face paint indexed by slot number. The displayed colors then depend on your existing filament list.
+**To keep the design colors, open the downloaded 3MF as a project in Bambu Studio.** Choose the matching printer, nozzle and system process in the export window before downloading. The project uses the colors in the preview, including any swatch or slot changes. Geometry-only import discards the project palette. Check materials and AMS mapping before printing.
+
+The project references Bambu system profiles and PLA Basic. It can switch the selected profiles in Studio. It does not contain custom preset files. Printer and process selections are remembered locally for each preview bed. If you want to keep the current slicer setup, choose a model-only option and either match colors manually or use the filament slot numbers on your existing plate.
 
 For the ZIP, unzip and import all STLs together as one multipart object without individually centering or dropping them. One STL combines the design without color assignments. The optional settings checkbox saves preferences in browser storage when downloading. Names and initials are excluded.
 

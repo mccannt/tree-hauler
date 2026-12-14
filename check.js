@@ -1,3 +1,4 @@
+import {colorProject} from './project'
 import {start,design,output,bySlot,font} from './model'
 import {initial} from './settings'
 import P from './pacifico.woff'
@@ -15,6 +16,17 @@ import assert from 'node:assert/strict'
 async function startFonts(){
  const draw=(changes={},f=font(P))=>design({...initial,...changes},f,font(L))
  let model=draw(); assert.equal(initial.name,'James')
+ for(const [file,changes] of [['default',{}],['custom',{c1:'#001122',c2:'#AD34AC',c3:'#3B4FB1',c4:'#B08935',c5:'#1C7A27',c6:'#F7E5CA',text:6,plate:5,tree:3,truck:2}]]){
+  const m=draw(changes),bytes=colorProject(m)
+  const archive=unzipSync(bytes)
+  const cfg=JSON.parse(strFromU8(archive['Metadata/project_settings.config']))
+  assert.deepEqual(cfg.filament_colour,m.palette)
+  assert.deepEqual(cfg.filament_self_index,m.palette.map((_,i)=>String(i+1)))
+  assert.equal(cfg.filament_extruder_variant.length,m.palette.length)
+  assert.deepEqual(cfg.different_settings_to_system,Array(m.palette.length+2).fill(''))
+  assert(!Object.keys(archive).some(n=>n.includes('preset')))
+  fs.writeFileSync('test-'+file+'.3mf',bytes)
+ }
  const slotModel=draw({text:5,plate:6})
  const readModel=byNumber=>strFromU8(unzipSync(output(slotModel,false,byNumber))['3D/3dmodel.model'])
  assert(!readModel(false).includes('paint_color'))
