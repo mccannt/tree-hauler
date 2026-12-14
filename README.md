@@ -8,7 +8,7 @@ Tap a part to assign its filament slot. Change a swatch to recolor every part us
 
 Red warnings indicate disconnected parts. Check the hanger, letter strokes and thin connections in your slicer before printing. A connected shape may still be too thin for a given nozzle. The hanger can detach if pulled too far out. A centered nameplate gets a short support under the chassis.
 
-Open a 3MF as a project to retain the filament assignments, then choose your own printer and material profiles. For the ZIP, unzip and import all STLs together as one multipart object without individually centering or dropping them. One STL combines the design without color assignments. The optional settings checkbox saves preferences in browser storage when downloading. Names and initials are excluded.
+Import the 3MF into your current plate with your usual printer selected. Choose geometry only if prompted. The file includes colored parts and slot hints without printer, filament or process presets. Check the assigned slots before slicing, as some importers may ignore the hints. For the ZIP, unzip and import all STLs together as one multipart object without individually centering or dropping them. One STL combines the design without color assignments. The optional settings checkbox saves preferences in browser storage when downloading. Names and initials are excluded.
 
 ## Build
 

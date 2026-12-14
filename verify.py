@@ -13,3 +13,14 @@ m=ET.fromstring(zipfile.ZipFile('test.3mf').read('3D/3dmodel.model'))
 for mesh in m.findall('.//{*}mesh'):
  v=[tuple(a.attrib.values()) for a in mesh[0]]
  test([tuple(v[int(i)] for i in t.attrib.values()) for t in mesh[1]])
+
+# The designer exports geometry and part assignments only.
+with zipfile.ZipFile('test.3mf') as archive:
+ assert set(archive.namelist()) == {'[Content_Types].xml','_rels/.rels','3D/3dmodel.model','Metadata/thumbnail.png','Metadata/model_settings.config'}
+ assert b'BambuStudio' not in archive.read('3D/3dmodel.model')
+ config=ET.fromstring(archive.read('Metadata/model_settings.config'))
+ assert [e.tag for e in config]==['object']
+ slots=[int(p.find('metadata[@key="extruder"]').get('value')) for p in config.findall('object/part')]
+ assert slots == [1,1,3,2,4,4]
+ assert [int(o.get('pindex'))+1 for o in m.findall('.//{*}object[@pid]')] == slots
+ assert [b.get('displaycolor') for b in m.findall('.//{*}base')] == ['#1D1D1DFF','#289214FF','#FD437FFF','#FEFEFEFF']
