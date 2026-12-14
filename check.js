@@ -9,11 +9,21 @@ let m=design({...initial,...changes},font(P),font(L))
 console.log(changes,m.width,m.height,m.loose.length,m.parts.map(p=>p.paths.length))
 if(!Object.keys(changes).length)for(let ext of ['3mf','stl','zip'])fs.writeFileSync('test.'+ext,ext=='zip'?bySlot(m):output(m,ext=='stl'))
 }}).then(startFonts)
+import {unzipSync,strFromU8} from 'fflate'
 import catalog from './fonts'
 import assert from 'node:assert/strict'
 async function startFonts(){
  const draw=(changes={},f=font(P))=>design({...initial,...changes},f,font(L))
  let model=draw(); assert.equal(initial.name,'James')
+ const slotModel=draw({text:5,plate:6})
+ const readModel=byNumber=>strFromU8(unzipSync(output(slotModel,false,byNumber))['3D/3dmodel.model'])
+ assert(!readModel(false).includes('paint_color'))
+ const painted=readModel(true)
+ const faces=[...painted.matchAll(/<triangle /g)]
+ const colors=[...painted.matchAll(/paint_color="([^"]+)" pid="9" p1="(\d+)"/g)]
+ assert.equal(colors.length,faces.length)
+ assert.equal(new Set(colors.map(c=>c[1])).size,6)
+ for(const [,code,i] of colors)assert.equal(code,['4','8','0C','1C','2C','3C'][i])
  assert(!model.warn && !model.bedError)
  assert.equal(model.width.toFixed(1),'90.5')
  assert.equal(model.height.toFixed(1),'83.2')

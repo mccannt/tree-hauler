@@ -172,22 +172,28 @@ $('dimensions').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('dimensions').c
 new ResizeObserver(draw).observe(canvas)
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
 $('close').onclick=()=>dialog.close()
-$('guide').onclick=()=>modal('Printing your truck','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. Move the name up or widen its backing until it touches the truck.</li><li>Select your usual printer in Bambu Studio, then import the 3MF into your current plate. Choose geometry only if prompted. Check the filament slots before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
+$('guide').onclick=()=>modal('Printing your truck','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. Move the name up or widen its backing until it touches the truck.</li><li>Select your usual printer in Bambu Studio, then import the 3MF into your current plate. Keep all the design colors in Simplify Colors. Choose Next, match each color to a filament, then Confirm. Skip imports a single color.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
 function layers(m){return m?m.parts.map(p=>'<div class="row field"><span style="border:1px solid #0002;width:18px;height:18px;border-radius:50%;background:'+p.color+'"></span>'+p.title.replace('Border and decorations','Border')+' <small>'+p.color.toUpperCase()+'</small><span class=push>'+p.z.toFixed(1)+' – '+(p.z+p.h).toFixed(1)+' mm</span></div>').join(''):''}
 let remember=false
 $('export').onclick=()=>{
  let m=build(false)
  modal('Export ornament','<p>'+$('dimensions').innerText+' · Full ornament</p>'+(m.warn?'<p style="color:#e65644">'+m.warn+' Export includes all loose pieces.</p>':'')+
- '<button class="format active" id=multi><span>3MF · Multicolor model<small>Import into your current plate. No printer or print presets. Check filament slots after import.</small></span></button><button class=format id=single><span>STL · Single color<small>All layers in one mesh.</small></span></button><button class=format id=separate><span>STL per color · ZIP<small>One aligned file for each filament slot.</small></span></button><details><summary>Layer heights</summary><div id=layerlist></div></details><label class="row field"><input type=checkbox id=remember>Save settings on download</label><small>On this device only. Names, initials and uploaded fonts are excluded.</small><p id=error></p><button class=primary id=save>Download 3MF</button>')
- $('remember').checked=remember
+ '<button class="format active" id=multi><span>3MF · Multicolor model<small>Includes face colors without printer or process presets.</small></span></button><button class=format id=single><span>STL · Single color<small>All layers in one mesh.</small></span></button><button class=format id=separate><span>STL per color · ZIP<small>One aligned file for each filament slot.</small></span></button><details><summary>Layer heights</summary><div id=layerlist></div></details><label class="row field"><input type=checkbox id=remember>Save settings on download</label><small>On this device only. Names, initials and uploaded fonts are excluded.</small><div id=mapHelp><label class="row field"><input type=checkbox id=useSlots>Use existing Bambu filament slots</label><small id=how></small><p>Filament colors</p><div id=legend></div></div><p id=error></p><button class=primary id=save>Download 3MF</button>')
+ for(const slot of [...new Set(m.parts.map(p=>p.slot))].sort()){
+ const color=m.palette[slot-1], names=m.parts.filter(p=>p.slot==slot).map(p=>p.title).join(', ')
+ $('legend').insertAdjacentHTML('beforeend','<div class="row" style="margin:6px 0"><span class=swatch style="flex:none;background:'+color+'"></span><b>'+slot+'</b> '+names+'<small class=push>'+color+'</small></div>')
+}
+$('useSlots').onchange=()=>{$('how').textContent=$('useSlots').checked?'Paint by slot number. Set the colors below in Bambu Studio before importing.':'Keep all colors in Bambu Studio, choose Next, match filaments and Confirm. Skip removes the paint.'}
+$('useSlots').onchange()
+$('remember').checked=remember
  $('layerlist').innerHTML=layers(m)
  let format='multi',formats={multi:'3MF',single:'STL',separate:'ZIP'}
- for(let key in formats)$(key).onclick=()=>{$(format).classList.remove('active');format=key;$(key).classList.add('active');$('save').textContent='Download '+formats[key]}
+ for(let key in formats)$(key).onclick=()=>{$(format).classList.remove('active');format=key;$('mapHelp').hidden=key!='multi';$(key).classList.add('active');$('save').textContent='Download '+formats[key]}
  $('save').onclick=()=>{try{
  let a=document.createElement('a')
  let label=s.mode=='None'?'':s.mode=='Name'?s.name:s.mono
- a.download=(label.trim().replace(/[^\p{L}\d -]/gu,'')||'Farm-Fresh')+'-Truck.'+formats[format].toLowerCase()
- let bytes=format=='separate'?bySlot(m):output(m,format=='single')
+ a.download=(label.trim().replace(/[^\p{L}\d -]/gu,'')||'Farm-Fresh')+(format=='multi'&&$('useSlots').checked?'-Truck-Slots.':'-Truck.')+formats[format].toLowerCase()
+ let bytes=format=='separate'?bySlot(m):output(m,format=='single',$('useSlots').checked)
  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  remember=$('remember').checked
  try{

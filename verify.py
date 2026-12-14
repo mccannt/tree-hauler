@@ -12,7 +12,7 @@ for file in z.namelist():print(file,end=' ');stl(z.read(file))
 m=ET.fromstring(zipfile.ZipFile('test.3mf').read('3D/3dmodel.model'))
 for mesh in m.findall('.//{*}mesh'):
  v=[tuple(a.attrib.values()) for a in mesh[0]]
- test([tuple(v[int(i)] for i in t.attrib.values()) for t in mesh[1]])
+ test([tuple(v[int(i)] for i in [t.get(k) for k in ("v1","v2","v3")]) for t in mesh[1]])
 
 # The designer exports geometry and part assignments only.
 with zipfile.ZipFile('test.3mf') as archive:
@@ -23,4 +23,12 @@ with zipfile.ZipFile('test.3mf') as archive:
  slots=[int(p.find('metadata[@key="extruder"]').get('value')) for p in config.findall('object/part')]
  assert slots == [1,1,3,2,4,4]
  assert [int(o.get('pindex'))+1 for o in m.findall('.//{*}object[@pid]')] == slots
- assert [b.get('displaycolor') for b in m.findall('.//{*}base')] == ['#1D1D1DFF','#289214FF','#FD437FFF','#FEFEFEFF']
+ group=m.find('{*}resources/{http://schemas.microsoft.com/3dmanufacturing/material/2015/02}colorgroup')
+ assert [c.get('color') for c in group]==['#1D1D1D','#289214','#FD437F','#FEFEFE']
+ for obj,slot in zip(m.findall('.//{*}object[@pid]'),slots):
+  faces=obj.findall('.//{*}triangle')
+  assert faces and obj.get('pid')==group.get('id')
+  for t in faces:
+   assert t.get('pid')==group.get('id')
+   assert all(int(t.get(k))==slot-1 for k in ('p1','p2','p3'))
+ print('Verified painted faces and unmodified slot mapping')
