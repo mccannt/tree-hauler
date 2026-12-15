@@ -1,9 +1,9 @@
 import {profiles,defaults,colorProject} from './project'
 import {start,font,design,output,bySlot} from './model'
-import {initial,switchVehicle} from './settings'
+import {initial,switchVehicle,restoreSettings} from './settings'
 import {paint} from './draw'
 import catalog from './fonts'
-import {Truck,Bus,Sun,Moon,createElement,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
+import {Truck,Bus,Ship,Sun,Moon,createElement,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
 const icons={Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog')
 function refreshTheme(){
@@ -47,12 +47,12 @@ $('samples').onclick=()=>{
  $('examples').append(b)
  }
 }
-const keys={base:'Base and tires',truck:'Truck',tree:'Tree',detail:'Trim and lettering',text:'Name',plate:'Name plate'}
-const groups={vehicle:['vehicles','Truck','School bus'],mode:['modes','Name','Monogram','None'],style:['styles','Classic','Block','Single'],loop:['loops','Ornament','Ribbon','None']}
+const keys={base:'Base and tires',truck:'Truck',ramp:'Loading ramp',tree:'Tree',detail:'Trim and lettering',text:'Name',plate:'Name plate'}
+const groups={vehicle:['vehicles','Truck','School bus','Cable ferry'],mode:['modes','Name','Monogram','None'],style:['styles','Classic','Block','Single'],loop:['loops','Ornament','Ribbon','None']}
 for(let [key,[box,...names]] of Object.entries(groups)){
  for(let name of names){
  let b=document.createElement('button');b.textContent=name;b.value=name
- if(key=='vehicle')b.prepend(createElement(name=='Truck'?Truck:Bus))
+ if(key=='vehicle')b.prepend(createElement(name=='Truck'?Truck:name=='School bus'?Bus:Ship))
  if(key=='loop'&&name!='None')b.innerHTML+='<small>'+(name=='Ribbon'?'11 · 5 mm hole':'7 · 3 mm hole')+'</small>'
  b.onclick=()=>edit(key,name);$(box).append(b)
  }}
@@ -87,10 +87,14 @@ canvas.parentElement.classList.toggle('studio', $('showBed').checked)
 $('bedView').querySelector('span').textContent=closeUp?'Fit bed':'Close-up'
 if(model)paint(canvas,model,x,y,zoom,$('showBed').checked,closeUp,framing);$('zoom').textContent=Math.round(zoom*100)+'%'}
 function refresh(){
-const bus=s.vehicle==='School bus'
-for(const id of ['dx','dy','margin','pickplate'])$(id).parentElement.hidden=bus
+const ferry=s.vehicle==='Cable ferry'
+for(const id of ['dx','dy','margin','pickplate'])$(id).parentElement.hidden=s.vehicle!=='Truck'
+$('pickramp').parentElement.hidden=!ferry
 keys.truck=s.vehicle
-$('picktruck').parentElement.firstChild.textContent=s.vehicle
+keys.base=ferry?'Outline and hull':'Base and tires'
+keys.tree=ferry?'Wreath':'Tree'
+keys.detail=ferry?'Wheelhouse and rails':'Trim and lettering'
+for(const key in keys)$('pick'+key).parentElement.firstChild.textContent=keys[key]
 for(let [key,val] of Object.entries(s)){
 let el=$(key);if(!el)continue
 if(el.type=='number'&&document.activeElement===el&&el.value===String(val))continue
@@ -190,7 +194,7 @@ $('dimensions').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('dimensions').c
 new ResizeObserver(draw).observe(canvas)
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
 $('close').onclick=()=>dialog.close()
-$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. '+(s.vehicle==='Truck'?'Move the name up or widen its backing until it touches the truck.':'The lettering fits automatically between the wheels. Check the smallest strokes before printing.')+'</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
+$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. '+(s.vehicle==='Truck'?'Move the name up or widen its backing until it touches the truck.':s.vehicle==='Cable ferry'?'The lettering fits on the loading ramp below the wreath.':'The lettering fits automatically between the wheels. Check the smallest strokes before printing.')+'</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
 function layers(m){return m?m.parts.map(p=>'<div class="row field"><span style="border:1px solid #0002;width:18px;height:18px;border-radius:50%;background:'+p.color+'"></span>'+p.title.replace('Border and decorations','Border')+' <small>'+p.color.toUpperCase()+'</small><span class=push>'+p.z.toFixed(1)+' – '+(p.z+p.h).toFixed(1)+' mm</span></div>').join(''):''}
 let remember=false
 $('export').onclick=()=>{
@@ -238,4 +242,4 @@ let saved={}
  }catch{if(remember){$('error').textContent='Downloaded. Browser storage is unavailable.';return}}
  dialog.close()
  }catch(e){$('error').textContent=e.message}}}
-start().then(()=>{try{if(localStorage.truckPrefs){const prefs=JSON.parse(localStorage.truckPrefs);s={...switchVehicle(initial,prefs.vehicle||'Truck'),...prefs};remember=true}}catch{}refresh()}).catch(e=>$('notice').textContent=e.message)
+start().then(()=>{try{if(localStorage.truckPrefs){const prefs=JSON.parse(localStorage.truckPrefs);s=restoreSettings(prefs);remember=true}}catch{}refresh()}).catch(e=>$('notice').textContent=e.message)

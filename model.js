@@ -65,7 +65,52 @@ function drawBus(){
  const base=union(tires,off(union(body,bumpers,fir),2),round(80,12,18,7,1.8))
  return [base,yellow,green,trim].map(c=>own(c.simplify(.015)).toPolygons())
 }
-let truckArt,busArt
+// Front quarter view. The open drive-through sits below the wheelhouse.
+function drawFerry(){
+ const box=(x,y,w,h)=>path(x,y,[x+w,y],[x+w,y+h],[x,y+h])
+ const rail=(x,y,w,h,n)=>union(box(x,y,w,1.25),box(x,y+h-1.8,w,1.8),
+   ...Array.from({length:n+1},(_,i)=>box(x+i*(w-1.3)/n,y,1.3,h)))
+ const mast=union(box(54,1,2,14),disk(55,1.5,1.5),box(49,5,12,1.6),
+   box(43,9,1.5,7),disk(43.75,9,1.55),box(66,10.5,1.5,5),box(47,11,16,1.5))
+ const roof=path(35,18,[38,14],[72,14],[75,18])
+ const cabin=path(38,18,[72,18],[67,29],[43,29])
+ const windows=union(path(41,19.5,[47,19.5],[49,27],[44.5,27]),
+   path(49,19.5,[61,19.5],[59.3,27],[50.7,27]),
+   path(63,19.5,[69,19.5],[65.5,27],[61,27]))
+ const bridge=union(rail(19,28,72,8,10),box(19,35,72,2),
+   path(19,36,[24,36],[21,48],[16,48]),path(84,36,[91,36],[95,46],[86,46]))
+ const decks=union(rail(8,40,21,7,4),rail(81,39,22,7,4))
+ const pole=box(10,26,1.6,15)
+ const flag=path(9,27,[5,26,4,29,0,28],[0,34],[4,35,5,32,9,33])
+ const hull=path(5,48,[31,48],[32,51],[75,51],[81,47],[104,47],[104,58],[108,58],
+   [107,62,103,65,98,66],[12,68],[3,64])
+ const gate=path(2,63,[6,55,13,48,18,47],[61,47],[71,51,78,56,82,63],[82,65],[2,65])
+ const ramp=path(7,63,[10,57,16,52,20,50],[60,50],[68,54,73,58,76,63])
+ const ribs=union(...[0,1].flatMap(i=>[
+   path(13+i*3.5,61,[17+i*3,54],[18.6+i*3,54],[14.6+i*3.5,61]),
+   path(68-i*3.5,61,[65-i*3,54],[63.4-i*3,54],[66.4-i*3.5,61])]))
+ const waves=path(1,66,[10,69,13,63,22,66],[33,70,35,63,46,66],
+   [57,70,60,63,71,66],[82,70,88,62,103,65],[94,65,88,71,76,69],
+   [61,66,60,72,46,69],[35,66,34,72,21,69],[12,67,8,72,1,66])
+ const buoy=diff(disk(91,54,5.8),disk(91,54,3))
+ const bands=own(buoy.intersect(union(box(89.6,47,2.8,14),box(84,52.6,14,2.8))))
+ const ring=union(...Array.from({length:14},(_,i)=>{
+   const a=i*Math.PI/7
+   return disk(55+6.5*Math.cos(a),35+6.5*Math.sin(a),2.85,2.6)
+ }))
+ const bow=union(path(55,29,[46,21,46,33,55,29],[64,33,64,21,55,29]),
+    disk(55,29,1.8),path(54,29,[56,29],[59,34],[56.5,33.5],[55,31],[53.5,33.5],[51,34]))
+ const berries=union(...[[49,33],[48.8,37],[52,40.8],[58,40.8],[61.2,37],[61,33]].map(([x,y])=>disk(x,y,1.05)))
+ const accents=union(bow,berries)
+ const green=diff(ring,union(off(accents,.55),box(51,25,8,3)))
+ const surround=union(disk(55,35,10.2),off(bow,.85))
+ const white=diff(union(mast,roof,diff(cabin,windows),bridge,decks,pole,bands,waves),surround)
+ const red=diff(union(flag,diff(hull,union(off(gate,1),disk(91,54,6.8),box(99,48,2.5,11))),
+   diff(gate,off(ramp,.8)),buoy,accents,disk(66.75,8.3,1.65)),union(off(white,.6),box(0,64,82,6)))
+ const base=off(union(box(19,28,72,9),box(8,40,21,7),box(81,39,22,7),mast,roof,cabin,bridge,decks,pole,flag,hull,gate,waves,surround,disk(66.75,8.3,1.65)),1.85)
+ return [base,red,green,white,diff(ramp,ribs)].map(c=>own(c.simplify(.015)).toPolygons())
+}
+let truckArt,busArt,ferryArt
 function drawTruck(font){
  const cab=path(7,49,[8,36,14,30,24,31],[29,20,30,17,39,17],[46,17],[50,17,52,19,52,24],[52,52],[7,52])
  const window=path(30,31,[33,24,34,21,38,21],[45,21],[47,21,47.5,22,47.5,23.5],[47.5,31],[47.5,32.5,47,33,45,33],[31,33],[29,33,29.5,32,30,31])
@@ -89,15 +134,15 @@ function drawTruck(font){
 }
 export function design(s,f,signFont,cut=false){
  clear()
- const bus=s.vehicle==='School bus'
- const art=bus?(busArt??=drawBus()):(truckArt??=drawTruck(signFont))
+ const ferry=s.vehicle==='Cable ferry',bus=s.vehicle==='School bus'
+ const art=ferry?(ferryArt??=drawFerry()):bus?(busArt??=drawBus()):(truckArt??=drawTruck(signFont))
  let k=s.height/70,hole
- let [base,truck,tree,detail]=art.map(p=>scale(cross(p),k))
+ let [base,truck,tree,detail,ramp]=art.map(p=>scale(cross(p),k))
  if(s.loop!='None'){
  let ribbon=s.loop=='Ribbon',r=ribbon?5.5:3.5,x=55*k,y=-(r-1.6+s.push)
  let tab=disk(x,y,r);hole=disk(x,y,ribbon?2.5:1.5)
  // Carry the loop into the sloping crown even at maximum pull-out.
- if(bus){
+ if(bus||ferry){
   const w=r-.5
   tab=union(tab,path(x-w,y,[x+w,y],[x+w,9*k],[x-w,9*k]))
  }
@@ -114,7 +159,10 @@ export function design(s,f,signFont,cut=false){
  let c=move(scale(a.c,q),x+a.w*q/2,0);x+=a.w*q+s.spacing;return c})
  m=center(union(...items));text=m.c
  }else text=scale(m.c,Math.min(38/m.w,10/m.h)*k*factor)
- if(bus){
+ if(ferry){
+ const line=center(off(text,s.bold))
+ text=move(scale(line.c,Math.min(1,38*k/line.w,10.8*k/line.h)),41*k,-56.5*k)
+ }else if(bus){
  // The clear panel between the arches and stripes spans x=35.3–74.7, y=43.2–55.5.
  const line=center(off(text,s.bold))
  const fit=Math.min(1,38*k/line.w,11*k/line.h)
@@ -137,7 +185,7 @@ export function design(s,f,signFont,cut=false){
  }
  let full=plate?union(base,plate):base
  let islands=full.decompose().map(own).sort((a,b)=>b.area()-a.area())
- if(islands.length>1)warn='Loose pieces in red. Move the name closer, widen the plate or tuck in the hanger.'
+ if(islands.length>1)warn=(bus||ferry)?'Loose pieces in red. Tuck in the hanger.':'Loose pieces in red. Move the name closer, widen the plate or tuck in the hanger.'
  const {min:[x,y],max:[a,b]}=full.bounds(),width=a-x,height=b-y,parts=[]
  let half=cut?path(x-2,-b-2,[(x+a)/2,-b-2],[(x+a)/2,-y+2],[x-2,-y+2]):null
  function add(key,title,c,z,h){
@@ -147,11 +195,12 @@ export function design(s,f,signFont,cut=false){
  let slot=+s[key]
  parts.push({key,title,slot,color:s['c'+slot],z,h,paths:move(c,-(a+x)/2,0).toPolygons()})
  }
- add('base','Base and tires',base,0,3)
+ add('base',ferry?'Outline and hull':'Base and tires',base,0,3)
  add('plate','Name plate',plate,0,4)
  add('truck',s.vehicle,truck,3,1)
- add('tree','Tree',tree,3,1)
- add('detail','Trim and lettering',detail,3,1)
+ add('ramp','Loading ramp',ramp,3,1)
+ add('tree',ferry?'Wreath':'Tree',tree,3,1)
+ add('detail',ferry?'Wheelhouse and rails':'Trim and lettering',detail,3,1)
  add('text','Name',text,4,s.top)
  const bed=bedSize(s),bedError=!bed?'Enter bed dimensions from 1 to 5000 mm.':width>bed.width||height>bed.depth?'Ornament exceeds the bed. Reduce its size or select a larger bed.':''
  return {vehicle:s.vehicle,cut,bed,bedError,parts,width,height,cy:(b+y)/2,z:text?4+s.top:4,warn,loose:islands.slice(1).flatMap(c=>move(c,-(a+x)/2,0).toPolygons()),palette:Array.from({length:Math.max(...parts.map(p=>p.slot))},(_,i)=>s['c'+(i+1)].toUpperCase())}

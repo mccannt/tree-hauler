@@ -1,6 +1,6 @@
 import {colorProject} from './project'
 import {start,design,output,bySlot,font} from './model'
-import {initial,switchVehicle} from './settings'
+import {initial,switchVehicle,restoreSettings} from './settings'
 import P from './pacifico.woff'
 import L from './lobster.woff'
 import fs from 'node:fs'
@@ -59,6 +59,26 @@ async function startFonts(){
  fs.writeFileSync('test-bus.3mf',colorProject(school))
  fs.writeFileSync('test-bus.stl',output(school,true))
  fs.writeFileSync('test-bus.zip',bySlot(school))
+ const ferry=switchVehicle(custom,'Cable ferry')
+ assert.equal(ferry.name,'Taylor')
+ assert.deepEqual(switchVehicle(switchVehicle(ferry,'Truck'),'School bus'),custom)
+ const saved=restoreSettings({vehicle:'School bus',otherColor:'#123456',otherSlot:6,otherText:2})
+ assert.equal(switchVehicle(switchVehicle(saved,'Cable ferry'),'Truck').c3,'#123456')
+ for(const height of [45,70,110])for(const loop of ['None','Ornament','Ribbon']){
+  for(const push of [-3,0,3])assert.equal(draw({...ferry,height,loop,push}).warn,'')
+ }
+ for(const variant of [{name:'ChristopherLee',bold:.6,size:150,height:45},{mode:'Monogram',height:110,spacing:10}]){
+  const m=draw({...ferry,...variant}),k=variant.height/70
+  assert(m.parts.find(p=>p.key==='text').paths.flat().every(([x,y])=>Math.abs(x+13*k)<=19.01*k && Math.abs(y+56.5*k)<=5.41*k))
+ }
+ const boat=draw(switchVehicle(initial,'Cable ferry'))
+ assert.deepEqual(boat.palette,['#1D1D1D','#289214','#DC3541','#FEFEFE'])
+ assert.equal(boat.parts.find(p=>p.title==='Wreath').slot,2)
+ assert(!boat.bedError)
+ assert.equal(draw({...ferry,mode:'None'}).z,4)
+ fs.writeFileSync('test-ferry.3mf',colorProject(boat))
+ fs.writeFileSync('test-ferry.stl',output(boat,true))
+ fs.writeFileSync('test-ferry.zip',bySlot(boat))
  const slotModel=draw({text:5,plate:6})
  const readModel=byNumber=>strFromU8(unzipSync(output(slotModel,false,byNumber))['3D/3dmodel.model'])
  assert(!readModel(false).includes('paint_color'))

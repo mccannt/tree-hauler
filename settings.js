@@ -1,4 +1,4 @@
-export const initial={vehicle:"Truck",otherColor:"#ffc329",otherSlot:3,otherText:1,bed:"standard",bedWidth:220,bedDepth:220,name:"James",mode:"Name",mono:"CLM",style:"Classic",spacing:0,type:"Pacifico",size:63,bold:0,dx:0,dy:0,margin:1.6,height:70,top:1,loop:"Ribbon",push:0,base:1,truck:3,tree:2,detail:4,text:4,plate:1,c1:"#1d1d1d",c2:"#289214",c3:"#fd437f",c4:"#fefefe",c5:"#e90201",c6:"#fdd804",unit:"mm"}
+export const initial={vehicle:"Truck",ramp:1,finishes:{},bed:"standard",bedWidth:220,bedDepth:220,name:"James",mode:"Name",mono:"CLM",style:"Classic",spacing:0,type:"Pacifico",size:63,bold:0,dx:0,dy:0,margin:1.6,height:70,top:1,loop:"Ribbon",push:0,base:1,truck:3,tree:2,detail:4,text:4,plate:1,c1:"#1d1d1d",c2:"#289214",c3:"#fd437f",c4:"#fefefe",c5:"#e90201",c6:"#fdd804",unit:"mm"}
 
 export const beds = {
   standard: [256,256],
@@ -14,7 +14,29 @@ export function bedSize(s){
   return {width,depth}
 }
 
+const defaults={
+ 'Truck':{c3:initial.c3,truck:3,text:4},
+ 'School bus':{c3:'#ffc329',truck:3,text:1},
+ 'Cable ferry':{c3:'#dc3541',truck:3,text:4}
+}
+
 export function switchVehicle(s,vehicle){
- if(vehicle===s.vehicle)return s
- return {...s,vehicle,c3:s.otherColor,otherColor:s.c3,truck:s.otherSlot,otherSlot:s.truck,text:s.otherText,otherText:s.text}
+ if(vehicle===s.vehicle || !Object.hasOwn(defaults,vehicle))return s
+ const {c3,truck,text}=s
+ const finishes={...s.finishes}
+ const previous=defaults[s.vehicle]
+ if(c3!==previous.c3 || truck!==previous.truck || text!==previous.text)finishes[s.vehicle]={c3,truck,text}
+ const finish=finishes[vehicle]||defaults[vehicle]
+ delete finishes[vehicle]
+ return {...s,vehicle,finishes,...finish}
+}
+
+export function restoreSettings(prefs){
+ const {otherColor,otherSlot,otherText,...saved}=prefs
+ const state={...switchVehicle(initial,saved.vehicle),...saved}
+ if(otherColor){
+  const other=saved.vehicle==='Truck'?'School bus':'Truck'
+  state.finishes={[other]:{c3:otherColor,truck:otherSlot,text:otherText??defaults[other].text}}
+ }
+ return state
 }
