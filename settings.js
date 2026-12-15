@@ -1,4 +1,4 @@
-export const initial={vehicle:"Truck",classicFerry:true,ramp:3,finishes:{},bed:"standard",bedWidth:220,bedDepth:220,name:"James",mode:"Name",mono:"CLM",style:"Classic",spacing:0,type:"Pacifico",size:63,bold:0,dx:0,dy:0,margin:1.6,height:70,top:1,loop:"Ribbon",push:0,base:1,truck:3,tree:2,detail:4,text:4,plate:1,c1:"#1d1d1d",c2:"#289214",c3:"#fd437f",c4:"#fefefe",c5:"#e90201",c6:"#fdd804",unit:"mm"}
+export const initial={vehicle:"Truck",classicFerry:true,ramp:3,finishes:{},bed:"standard",bedWidth:220,bedDepth:220,name:"James",mode:"Name",mono:"CLM",style:"Classic",spacing:0,type:"Pacifico",size:63,bold:0,dx:0,dy:0,margin:1.6,height:70,otherHeight:45,top:1,loop:"Ribbon",push:0,base:1,truck:3,tree:2,detail:4,text:4,plate:1,c1:"#1d1d1d",c2:"#289214",c3:"#fd437f",c4:"#fefefe",c5:"#e90201",c6:"#fdd804",unit:"mm"}
 
 export const beds = {
   standard: [256,256],
@@ -28,12 +28,19 @@ export function switchVehicle(s,vehicle){
  if(c3!==previous.c3 || truck!==previous.truck || text!==previous.text)finishes[s.vehicle]={c3,truck,text}
  const finish=finishes[vehicle]||defaults[vehicle]
  delete finishes[vehicle]
- return {...s,vehicle,finishes,...finish}
+ // Truck and bus share a size. Keep the wider ferry on its own scale.
+ const swap=(s.vehicle==='Cable ferry')!==(vehicle==='Cable ferry')
+ const size=swap?{height:s.otherHeight,otherHeight:s.height}:{}
+ return {...s,vehicle,finishes,...finish,...size}
 }
 
 export function restoreSettings(prefs){
  const {otherColor,otherSlot,otherText,...saved}=prefs
  const state={...switchVehicle(initial,saved.vehicle),...saved}
+ // Older saves had one shared height. Migrate only the old default.
+ if(saved.otherHeight===undefined && saved.vehicle==='Cable ferry' && saved.height===initial.height){
+  state.height=initial.otherHeight
+ }
  if(!saved.classicFerry){
   if(state.ramp===1)state.ramp=3
   const paint=state.vehicle==='Cable ferry'?state:state.finishes['Cable ferry']

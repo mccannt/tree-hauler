@@ -2,9 +2,9 @@
 
 [Open Tree Hauler](https://mccannt.github.io/tree-hauler/) or download docs/index.html and open it in a modern browser. It works offline. No account is required. The printable truck is an independent vector drawing modeled after the Farm Fresh truck preview. Its default size with James is 90.5 × 83.2 × 5 mm.
 
-Choose Truck, School bus or Cable ferry under Ornament type. The ferry is shown broadside with a wreath on the bridge and raised ramps at both ends. Names and monograms fit on the side of the burgundy hull. The two ramps share a filament assignment.
+Choose Truck, School bus or Cable ferry under Ornament type. The ferry is shown broadside with a wreath on the bridge and raised ramps at both ends. Names and monograms fit on the side of the burgundy hull. The two ramps share a filament assignment. The ferry defaults to 113.1 × 54.4 × 5 mm with James and the ribbon loop. Its body height is adjustable independently of the truck and bus.
 
-The bus carries a decorated fir on the roof and uses black, green, yellow and white by default. Names and monograms fit between the wheels on the yellow side panel. Select None for the standard SCHOOL BUS lettering. Switching keeps the name and sizing, with separate slot 3 colours and body and lettering assignments for each vehicle.
+The bus carries a decorated fir on the roof and uses black, green, yellow and white by default. Names and monograms fit between the wheels on the yellow side panel. Select None for the standard SCHOOL BUS lettering. Switching keeps the name, with separate slot 3 colours and body and lettering assignments for each vehicle.
 
 Use Name, Monogram or None. Preview fonts shows your own text in the bundled fonts. The upload button accepts static TTF, OTF and WOFF files. An uploaded font stays in memory for this session. Adjust lettering changes size, position, weight and the backing around the text.
 
