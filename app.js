@@ -47,7 +47,7 @@ $('samples').onclick=()=>{
  $('examples').append(b)
  }
 }
-const keys={base:'Base and tires',truck:'Truck',ramp:'Loading ramp',tree:'Tree',detail:'Trim and lettering',text:'Name',plate:'Name plate'}
+const keys={base:'Base and tires',truck:'Truck',ramp:'Loading ramps',tree:'Tree',detail:'Trim and lettering',text:'Name',plate:'Name plate'}
 const groups={vehicle:['vehicles','Truck','School bus','Cable ferry'],mode:['modes','Name','Monogram','None'],style:['styles','Classic','Block','Single'],loop:['loops','Ornament','Ribbon','None']}
 for(let [key,[box,...names]] of Object.entries(groups)){
  for(let name of names){
@@ -91,7 +91,7 @@ const ferry=s.vehicle==='Cable ferry'
 for(const id of ['dx','dy','margin','pickplate'])$(id).parentElement.hidden=s.vehicle!=='Truck'
 $('pickramp').parentElement.hidden=!ferry
 keys.truck=s.vehicle
-keys.base=ferry?'Outline and hull':'Base and tires'
+keys.base=ferry?'Outline and backing':'Base and tires'
 keys.tree=ferry?'Wreath':'Tree'
 keys.detail=ferry?'Wheelhouse and rails':'Trim and lettering'
 for(const key in keys)$('pick'+key).parentElement.firstChild.textContent=keys[key]
@@ -194,7 +194,7 @@ $('dimensions').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('dimensions').c
 new ResizeObserver(draw).observe(canvas)
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
 $('close').onclick=()=>dialog.close()
-$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. '+(s.vehicle==='Truck'?'Move the name up or widen its backing until it touches the truck.':s.vehicle==='Cable ferry'?'The lettering fits on the loading ramp below the wreath.':'The lettering fits automatically between the wheels. Check the smallest strokes before printing.')+'</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
+$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. '+(s.vehicle==='Truck'?'Move the name up or widen its backing until it touches the truck.':s.vehicle==='Cable ferry'?'The lettering fits on the burgundy side panel.':'The lettering fits automatically between the wheels. Check the smallest strokes before printing.')+'</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
 function layers(m){return m?m.parts.map(p=>'<div class="row field"><span style="border:1px solid #0002;width:18px;height:18px;border-radius:50%;background:'+p.color+'"></span>'+p.title.replace('Border and decorations','Border')+' <small>'+p.color.toUpperCase()+'</small><span class=push>'+p.z.toFixed(1)+' – '+(p.z+p.h).toFixed(1)+' mm</span></div>').join(''):''}
 let remember=false
 $('export').onclick=()=>{

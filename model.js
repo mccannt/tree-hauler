@@ -65,50 +65,50 @@ function drawBus(){
  const base=union(tires,off(union(body,bumpers,fir),2),round(80,12,18,7,1.8))
  return [base,yellow,green,trim].map(c=>own(c.simplify(.015)).toPolygons())
 }
-// Front quarter view. The open drive-through sits below the wheelhouse.
+// Broadside profile. X runs from the left ramp tip to the right, Y down from the mast.
 function drawFerry(){
  const box=(x,y,w,h)=>path(x,y,[x+w,y],[x+w,y+h],[x,y+h])
- const rail=(x,y,w,h,n)=>union(box(x,y,w,1.25),box(x,y+h-1.8,w,1.8),
-   ...Array.from({length:n+1},(_,i)=>box(x+i*(w-1.3)/n,y,1.3,h)))
- const mast=union(box(54,1,2,14),disk(55,1.5,1.5),box(49,5,12,1.6),
-   box(43,9,1.5,7),disk(43.75,9,1.55),box(66,10.5,1.5,5),box(47,11,16,1.5))
- const roof=path(35,18,[38,14],[72,14],[75,18])
- const cabin=path(38,18,[72,18],[67,29],[43,29])
- const windows=union(path(41,19.5,[47,19.5],[49,27],[44.5,27]),
-   path(49,19.5,[61,19.5],[59.3,27],[50.7,27]),
-   path(63,19.5,[69,19.5],[65.5,27],[61,27]))
- const bridge=union(rail(19,28,72,8,10),box(19,35,72,2),
-   path(19,36,[24,36],[21,48],[16,48]),path(84,36,[91,36],[95,46],[86,46]))
- const decks=union(rail(8,40,21,7,4),rail(81,39,22,7,4))
- const pole=box(10,26,1.6,15)
- const flag=path(9,27,[5,26,4,29,0,28],[0,34],[4,35,5,32,9,33])
- const hull=path(5,48,[31,48],[32,51],[75,51],[81,47],[104,47],[104,58],[108,58],
-   [107,62,103,65,98,66],[12,68],[3,64])
- const gate=path(2,63,[6,55,13,48,18,47],[61,47],[71,51,78,56,82,63],[82,65],[2,65])
- const ramp=path(7,63,[10,57,16,52,20,50],[60,50],[68,54,73,58,76,63])
- const ribs=union(...[0,1].flatMap(i=>[
-   path(13+i*3.5,61,[17+i*3,54],[18.6+i*3,54],[14.6+i*3.5,61]),
-   path(68-i*3.5,61,[65-i*3,54],[63.4-i*3,54],[66.4-i*3.5,61])]))
- const waves=path(1,66,[10,69,13,63,22,66],[33,70,35,63,46,66],
-   [57,70,60,63,71,66],[82,70,88,62,103,65],[94,65,88,71,76,69],
-   [61,66,60,72,46,69],[35,66,34,72,21,69],[12,67,8,72,1,66])
- const buoy=diff(disk(91,54,5.8),disk(91,54,3))
- const bands=own(buoy.intersect(union(box(89.6,47,2.8,14),box(84,52.6,14,2.8))))
- const ring=union(...Array.from({length:14},(_,i)=>{
-   const a=i*Math.PI/7
-   return disk(55+6.5*Math.cos(a),35+6.5*Math.sin(a),2.85,2.6)
+ const mirror=c=>move(own(c.mirror([1,0])),172,0)
+ const pair=c=>union(c,mirror(c))
+ const rail=(x,y,w,h,n)=>union(box(x,y,w,1.5),box(x,y+h-1.5,w,1.5),
+   ...Array.from({length:n+1},(_,i)=>box(x+(w-1.3)*i/n,y,1.3,h)))
+ const mast=union(box(89,1,2,15),disk(90,1.4,1.4),box(86,3,8,1.5),box(85,8,10,1.5),
+   box(93,5,1.6,11),box(82,15,16,1.5),box(84,15,1.5,6),box(95,15,1.5,6))
+ const cabin=path(77,20,[79,18],[101,18],[103,20],[99,30],[81,30])
+ const windows=union(path(80,22,[85,22],[86,28],[82.5,28]),
+   box(87.5,22,5,6),path(95,22,[100,22],[97.5,28],[94,28]))
+ const bridge=union(rail(64,30,52,7,8),box(63,34.5,54,3),
+   path(63,35,[69,35],[59,56],[54,56]),path(69,36,[74,36],[82,53],[77,53]),
+   path(110,36,[116,36],[125,54],[120,54]),box(116,29,1.6,9))
+ const decks=union(rail(27,51,46,10,5),rail(45,46,27,7,4),rail(135,51,13,10,2),
+   rail(82,46,41,7,6),rail(121,46,13,7,2))
+ const fenders=union(off(box(47,57,5,1.5),1.3),off(box(142,58,3,1.2),1.3))
+ const ramp=path(0,44,[17,44],[27,56],[30,66],[16,66])
+ const ramps=pair(ramp)
+ const hull=path(22,54,[72,54],[72,52],[135,52],[135,54],[150,54],[145,66],
+   [136,66],[134,68],[30,68],[28,66])
+ const panel=box(73,52,62,15)
+ const wreath=union(...Array.from({length:16},(_,i)=>{
+  const a=i*Math.PI/8
+  return disk(90+4.8*Math.cos(a),34+4.8*Math.sin(a),1.92)
  }))
- const bow=union(path(55,29,[46,21,46,33,55,29],[64,33,64,21,55,29]),
-    disk(55,29,1.8),path(54,29,[56,29],[59,34],[56.5,33.5],[55,31],[53.5,33.5],[51,34]))
- const berries=union(...[[49,33],[48.8,37],[52,40.8],[58,40.8],[61.2,37],[61,33]].map(([x,y])=>disk(x,y,1.05)))
+ const bow=union(path(90,39,[84,34,83,42,89,40],[86,44],[88.8,43],[90,40],
+   [91.2,43],[94,44],[91,40],[97,42,96,34,90,39]),disk(90,39,1.25))
+ const berries=union(disk(90,29.4,.95),disk(85.5,33,.95),disk(94.5,33,.95))
  const accents=union(bow,berries)
- const green=diff(ring,union(off(accents,.55),box(51,25,8,3)))
- const surround=union(disk(55,35,10.2),off(bow,.85))
- const white=diff(union(mast,roof,diff(cabin,windows),bridge,decks,pole,bands,waves),surround)
- const red=diff(union(flag,diff(hull,union(off(gate,1),disk(91,54,6.8),box(99,48,2.5,11))),
-   diff(gate,off(ramp,.8)),buoy,accents,disk(66.75,8.3,1.65)),union(off(white,.6),box(0,64,82,6)))
- const base=off(union(box(19,28,72,9),box(8,40,21,7),box(81,39,22,7),mast,roof,cabin,bridge,decks,pole,flag,hull,gate,waves,surround,disk(66.75,8.3,1.65)),1.85)
- return [base,red,green,white,diff(ramp,ribs)].map(c=>own(c.simplify(.015)).toPolygons())
+ const green=diff(wreath,off(accents,.45))
+ const white=diff(union(mast,diff(cabin,windows),bridge,decks,fenders),
+   union(off(panel,.45),disk(90,34,7.35),off(bow,.65),off(ramps,.6)))
+ const red=union(accents,diff(hull,union(off(white,.6),off(ramps,.75),
+   box(45,54,12,3),box(141,54,10,5))))
+ // Raised strakes and stiffeners use the same filament as the surfaces beneath them.
+ const ribs=pair(union(box(3,44.6,13.5,1.4),box(12,57,13,1.5),
+   ...[4,9,14].map(x=>path(x,45,[x+1.7,45],[x+9.7,56],[x+8,56]))))
+ const trim=union(box(32,65,39,1.3),box(73,52.6,61,1.25),box(73,65.7,61,1.25),
+   box(73,53,1.3,13),box(132.7,53,1.3,13),box(36,62,1.8,3.5),box(60,62,1.8,3.5))
+ const base=off(union(mast,cabin,bridge,decks,hull,ramps,disk(90,34,7),bow,
+   box(82,15,16,5),box(86,40,8,7),box(64,30,52,7),box(27,51,120,9),box(45,46,27,7),box(82,46,52,7)),2)
+ return [base,red,green,white,ramps,ribs,trim].map(c=>own(c.simplify(.012)).toPolygons())
 }
 let truckArt,busArt,ferryArt
 function drawTruck(font){
@@ -137,9 +137,9 @@ export function design(s,f,signFont,cut=false){
  const ferry=s.vehicle==='Cable ferry',bus=s.vehicle==='School bus'
  const art=ferry?(ferryArt??=drawFerry()):bus?(busArt??=drawBus()):(truckArt??=drawTruck(signFont))
  let k=s.height/70,hole
- let [base,truck,tree,detail,ramp]=art.map(p=>scale(cross(p),k))
+ let [base,truck,tree,detail,ramp,ribs,trim]=art.map(p=>scale(cross(p),k))
  if(s.loop!='None'){
- let ribbon=s.loop=='Ribbon',r=ribbon?5.5:3.5,x=55*k,y=-(r-1.6+s.push)
+ let ribbon=s.loop=='Ribbon',r=ribbon?5.5:3.5,x=(ferry?90:55)*k,y=-(r-1.6+s.push)
  let tab=disk(x,y,r);hole=disk(x,y,ribbon?2.5:1.5)
  // Carry the loop into the sloping crown even at maximum pull-out.
  if(bus||ferry){
@@ -158,10 +158,10 @@ export function design(s,f,signFont,cut=false){
  let a=letters(f,ch),q=(s.style=='Classic'&&i!==1&&word.length==3?6.7:10)*k*factor/a.h
  let c=move(scale(a.c,q),x+a.w*q/2,0);x+=a.w*q+s.spacing;return c})
  m=center(union(...items));text=m.c
- }else text=scale(m.c,Math.min(38/m.w,10/m.h)*k*factor)
+ }else text=scale(m.c,Math.min((ferry?55:38)/m.w,10/m.h)*k*factor)
  if(ferry){
  const line=center(off(text,s.bold))
- text=move(scale(line.c,Math.min(1,38*k/line.w,10.8*k/line.h)),41*k,-56.5*k)
+ text=move(scale(line.c,Math.min(1,55*k/line.w,10.8*k/line.h)),103.5*k,-59.6*k)
  }else if(bus){
  // The clear panel between the arches and stripes spans x=35.3–74.7, y=43.2–55.5.
  const line=center(off(text,s.bold))
@@ -195,15 +195,17 @@ export function design(s,f,signFont,cut=false){
  let slot=+s[key]
  parts.push({key,title,slot,color:s['c'+slot],z,h,paths:move(c,-(a+x)/2,0).toPolygons()})
  }
- add('base',ferry?'Outline and hull':'Base and tires',base,0,3)
+ add('base',ferry?'Outline and backing':'Base and tires',base,0,3)
  add('plate','Name plate',plate,0,4)
  add('truck',s.vehicle,truck,3,1)
- add('ramp','Loading ramp',ramp,3,1)
+ add('ramp','Loading ramps',ramp,3,1)
  add('tree',ferry?'Wreath':'Tree',tree,3,1)
  add('detail',ferry?'Wheelhouse and rails':'Trim and lettering',detail,3,1)
+ add('ramp','Ramp ribs',ribs,4,.6)
+ add('truck','Hull trim',trim,4,.6)
  add('text','Name',text,4,s.top)
  const bed=bedSize(s),bedError=!bed?'Enter bed dimensions from 1 to 5000 mm.':width>bed.width||height>bed.depth?'Ornament exceeds the bed. Reduce its size or select a larger bed.':''
- return {vehicle:s.vehicle,cut,bed,bedError,parts,width,height,cy:(b+y)/2,z:text?4+s.top:4,warn,loose:islands.slice(1).flatMap(c=>move(c,-(a+x)/2,0).toPolygons()),palette:Array.from({length:Math.max(...parts.map(p=>p.slot))},(_,i)=>s['c'+(i+1)].toUpperCase())}
+ return {vehicle:s.vehicle,cut,bed,bedError,parts,width,height,cy:(b+y)/2,z:Math.max(...parts.map(p=>p.z+p.h)),warn,loose:islands.slice(1).flatMap(c=>move(c,-(a+x)/2,0).toPolygons()),palette:Array.from({length:Math.max(...parts.map(p=>p.slot))},(_,i)=>s['c'+(i+1)].toUpperCase())}
 }
 function meshed(m){
 if(m.status()!='NoError'||m.isEmpty())throw Error('Could not build this shape. Try a different font.')

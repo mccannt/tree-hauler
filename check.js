@@ -69,13 +69,22 @@ async function startFonts(){
  }
  for(const variant of [{name:'ChristopherLee',bold:.6,size:150,height:45},{mode:'Monogram',height:110,spacing:10}]){
   const m=draw({...ferry,...variant}),k=variant.height/70
-  assert(m.parts.find(p=>p.key==='text').paths.flat().every(([x,y])=>Math.abs(x+13*k)<=19.01*k && Math.abs(y+56.5*k)<=5.41*k))
+  assert(m.parts.find(p=>p.key==='text').paths.flat().every(([x,y])=>Math.abs(x-17.5*k)<=27.51*k && Math.abs(y+59.6*k)<=5.41*k))
  }
  const boat=draw(switchVehicle(initial,'Cable ferry'))
- assert.deepEqual(boat.palette,['#1D1D1D','#289214','#DC3541','#FEFEFE'])
+ assert.deepEqual(boat.palette,['#1D1D1D','#289214','#93253B','#FEFEFE'])
  assert.equal(boat.parts.find(p=>p.title==='Wreath').slot,2)
  assert(!boat.bedError)
- assert.equal(draw({...ferry,mode:'None'}).z,4)
+ assert.equal(boat.width.toFixed(1),'176.0')
+ assert.equal(boat.parts.find(p=>p.title==='Loading ramps').paths.length,2)
+ assert.equal(boat.parts.find(p=>p.title==='Loading ramps').slot,3)
+ assert(!draw({...ferry,bed:'mini'}).bedError)
+ assert(draw({...ferry,height:90,bed:'mini'}).bedError)
+ const legacy=restoreSettings({vehicle:'Cable ferry',ramp:1,c3:'#dc3541'})
+ assert.equal(legacy.c3,'#93253b')
+ assert.equal(legacy.ramp,3)
+ assert.equal(restoreSettings({...legacy,ramp:1}).ramp,1)
+ assert.equal(draw({...ferry,mode:'None'}).z,4.6)
  fs.writeFileSync('test-ferry.3mf',colorProject(boat))
  fs.writeFileSync('test-ferry.stl',output(boat,true))
  fs.writeFileSync('test-ferry.zip',bySlot(boat))
