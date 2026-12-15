@@ -14,7 +14,7 @@ import {unzipSync,strFromU8} from 'fflate'
 import catalog from './fonts'
 import assert from 'node:assert/strict'
 async function startFonts(){
- const draw=(changes={},f=font(P))=>design({...initial,...changes},f,font(changes.vehicle==='School bus'?catalog['Lilita One']:L))
+ const draw=(changes={},f=font(P))=>design({...initial,...changes},f,font(changes.vehicle==='Reeds Point Pub'?catalog['Bree Serif']:changes.vehicle==='School bus'?catalog['Lilita One']:L))
  let model=draw(); assert.equal(initial.name,'James')
  for(const [file,changes] of [['default',{}],['custom',{c1:'#001122',c2:'#AD34AC',c3:'#3B4FB1',c4:'#B08935',c5:'#1C7A27',c6:'#F7E5CA',text:6,plate:5,tree:3,truck:2}]]){
   const m=draw(changes),bytes=colorProject(m)
@@ -96,6 +96,31 @@ async function startFonts(){
  fs.writeFileSync('test-ferry.3mf',colorProject(boat))
  fs.writeFileSync('test-ferry.stl',output(boat,true))
  fs.writeFileSync('test-ferry.zip',bySlot(boat))
+ const pub=switchVehicle(initial,'Reeds Point Pub')
+ const logo=draw(pub)
+ assert.deepEqual(logo.palette,['#171717','#103FA4','#ED101A','#FFFFFF'])
+ assert(!logo.warn && !logo.bedError)
+ assert(logo.parts.some(p=>p.title==='Reeds Point Pub'))
+ assert.equal(logo.parts.length,7)
+ for(const height of [45,85,110])for(const loop of ['Ribbon','Ornament','None']){
+  for(const push of [-3,0,3])assert.equal(draw({...pub,height,loop,push}).warn,'')
+ }
+ for(const variation of [{mode:'None'},{mode:'Monogram',spacing:10},{name:'ChristopherLee',bold:.6,size:150},{name:'J'}]){
+  const m=draw({...pub,...variation})
+  assert(!m.warn && m.width===logo.width)
+  assert.equal(m.parts.some(p=>p.key==='text'),variation.mode!=='None')
+  assert(output(m,true).length>84)
+ }
+ const changed=switchVehicle({...pub,c2:'#881122',height:95},'Cable ferry')
+ assert.equal(changed.height,45)
+ assert.equal(changed.c2,initial.c2)
+ const returned=switchVehicle(changed,'Reeds Point Pub')
+ assert.equal(returned.c2,'#881122')
+ assert.equal(returned.height,95)
+ assert.equal(switchVehicle(restoreSettings(returned),'School bus').height,70)
+ fs.writeFileSync('test-pub.3mf',colorProject(logo))
+ fs.writeFileSync('test-pub.stl',output(logo,true))
+ fs.writeFileSync('test-pub.zip',bySlot(logo))
  const slotModel=draw({text:5,plate:6})
  const readModel=byNumber=>strFromU8(unzipSync(output(slotModel,false,byNumber))['3D/3dmodel.model'])
  assert(!readModel(false).includes('paint_color'))

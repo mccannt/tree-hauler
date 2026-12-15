@@ -3,7 +3,7 @@ import {start,font,design,output,bySlot} from './model'
 import {initial,switchVehicle,restoreSettings} from './settings'
 import {paint} from './draw'
 import catalog from './fonts'
-import {Truck,Bus,Ship,Sun,Moon,createElement,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
+import {Truck,Bus,Ship,Gift,Sun,Moon,createElement,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
 const icons={Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog')
 function refreshTheme(){
@@ -48,11 +48,11 @@ $('samples').onclick=()=>{
  }
 }
 const keys={base:'Base and tires',truck:'Truck',ramp:'Loading ramps',tree:'Tree',detail:'Trim and lettering',text:'Name',plate:'Name plate'}
-const groups={vehicle:['vehicles','Truck','School bus','Cable ferry'],mode:['modes','Name','Monogram','None'],style:['styles','Classic','Block','Single'],loop:['loops','Ornament','Ribbon','None']}
+const groups={vehicle:['vehicles','Truck','School bus','Cable ferry','Reeds Point Pub'],mode:['modes','Name','Monogram','None'],style:['styles','Classic','Block','Single'],loop:['loops','Ornament','Ribbon','None']}
 for(let [key,[box,...names]] of Object.entries(groups)){
  for(let name of names){
  let b=document.createElement('button');b.textContent=name;b.value=name
- if(key=='vehicle')b.prepend(createElement(name=='Truck'?Truck:name=='School bus'?Bus:Ship))
+ if(key=='vehicle')b.prepend(createElement(name=='Truck'?Truck:name=='School bus'?Bus:name=='Cable ferry'?Ship:Gift))
  if(key=='loop'&&name!='None')b.innerHTML+='<small>'+(name=='Ribbon'?'11 · 5 mm hole':'7 · 3 mm hole')+'</small>'
  b.onclick=()=>edit(key,name);$(box).append(b)
  }}
@@ -63,7 +63,7 @@ for(let [key,title] of Object.entries(keys)){
 }
 function picker(key){
  modal(keys[key],'<p>Choose a filament slot</p><div id=slots class=colors></div>')
- for(let i=1;i<=6;i++){
+ for(let i=1;i<=(s.vehicle==='Reeds Point Pub'?4:6);i++){
  let b=document.createElement('button');b.className='color'+(s[key]==i?' active':'');b.innerHTML='<span style="background:'+s['c'+i]+'"></span>Slot '+i
  b.onclick=()=>{dialog.close();edit(key,i)};$('slots').append(b)}
 }
@@ -87,13 +87,15 @@ canvas.parentElement.classList.toggle('studio', $('showBed').checked)
 $('bedView').querySelector('span').textContent=closeUp?'Fit bed':'Close-up'
 if(model)paint(canvas,model,x,y,zoom,$('showBed').checked,closeUp,framing);$('zoom').textContent=Math.round(zoom*100)+'%'}
 function refresh(){
-const ferry=s.vehicle==='Cable ferry'
+const ferry=s.vehicle==='Cable ferry',pub=s.vehicle==='Reeds Point Pub'
+$('colors').classList.toggle('four',pub)
+for(const id of ['c5','c6'])$(id).parentElement.hidden=pub
 for(const id of ['dx','dy','margin','pickplate'])$(id).parentElement.hidden=s.vehicle!=='Truck'
 $('pickramp').parentElement.hidden=!ferry
-keys.truck=s.vehicle
-keys.base=ferry?'Outline and backing':'Base and tires'
-keys.tree=ferry?'Wreath':'Tree'
-keys.detail=ferry?'Wheelhouse and rails':'Trim and lettering'
+keys.truck=pub?'Bow and ribbon':s.vehicle
+keys.base=pub?'Outline and ferry':ferry?'Outline and backing':'Base and tires'
+keys.tree=pub?'Oval and banner':ferry?'Wreath':'Tree'
+keys.detail=pub?'Background and pub lettering':ferry?'Wheelhouse and rails':'Trim and lettering'
 for(const key in keys)$('pick'+key).parentElement.firstChild.textContent=keys[key]
 for(let [key,val] of Object.entries(s)){
 let el=$(key);if(!el)continue
@@ -122,7 +124,7 @@ $('bedStatus').textContent=model.bedError||(fmt(b.width)+' × '+fmt(b.depth)+' �
 $('bedStatus').classList.toggle('invalid',!!model.bedError)
 $('notice').textContent=model.bedError||model.warn;$('export').disabled=!!model.bedError;draw()
 }catch(e){$('notice').textContent=e.message||'Try another font.';$('export').disabled=true;console.error(e)}}
-function build(slice){return design(s,fonts.get(s.type).parsed,fonts.get(s.vehicle==='Truck'?'Lobster':'Lilita One').parsed,slice)}
+function build(slice){return design(s,fonts.get(s.type).parsed,fonts.get(s.vehicle==='Reeds Point Pub'?'Bree Serif':s.vehicle==='Truck'?'Lobster':'Lilita One').parsed,slice)}
 let last='',time=0
 function edit(key,value){
 if(key.startsWith('bed')||key==='reset'){closeUp=false;framing={tilt:x,yaw:y};zoom=1}
@@ -194,7 +196,7 @@ $('dimensions').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('dimensions').c
 new ResizeObserver(draw).observe(canvas)
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
 $('close').onclick=()=>dialog.close()
-$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. '+(s.vehicle==='Truck'?'Move the name up or widen its backing until it touches the truck.':s.vehicle==='Cable ferry'?'The lettering fits on the burgundy side panel.':'The lettering fits automatically between the wheels. Check the smallest strokes before printing.')+'</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
+$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. '+(s.vehicle==='Truck'?'Move the name up or widen its backing until it touches the truck.':s.vehicle==='Reeds Point Pub'?'The name fits on the ribbon. Check small lettering in the sliced preview.':s.vehicle==='Cable ferry'?'The lettering fits on the burgundy side panel.':'The lettering fits automatically between the wheels. Check the smallest strokes before printing.')+'</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
 function layers(m){return m?m.parts.map(p=>'<div class="row field"><span style="border:1px solid #0002;width:18px;height:18px;border-radius:50%;background:'+p.color+'"></span>'+p.title.replace('Border and decorations','Border')+' <small>'+p.color.toUpperCase()+'</small><span class=push>'+p.z.toFixed(1)+' – '+(p.z+p.h).toFixed(1)+' mm</span></div>').join(''):''}
 let remember=false
 $('export').onclick=()=>{
@@ -228,7 +230,7 @@ let saved={}
  $('save').onclick=()=>{try{
  let a=document.createElement('a')
  let label=s.mode=='None'?'':s.mode=='Name'?s.name:s.mono
- a.download=(label.trim().replace(/[^\p{L}\d -]/gu,'')||'Tree-Hauler')+'-'+s.vehicle.replace(' ','-')+(format=='multi'&&$('handling').value=='slots'?'-Slots.':'.')+formats[format].toLowerCase()
+ a.download=(label.trim().replace(/[^\p{L}\d -]/gu,'')||'Tree-Hauler')+'-'+s.vehicle.replaceAll(' ','-')+(format=='multi'&&$('handling').value=='slots'?'-Slots.':'.')+formats[format].toLowerCase()
  const project=format=='multi'&&$('handling').value=='project'
  const machine=$('machine').value,process=$('process').value
  let bytes=project?colorProject(m,machine,process):format=='separate'?bySlot(m):output(m,format=='single',$('handling').value=='slots')

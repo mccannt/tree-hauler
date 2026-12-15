@@ -132,17 +132,61 @@ function drawTruck(font){
  const base=union(tires,off(union(tree,cab,bed,bumper,rail,lamp),2))
  return [base,red,green,trim].map(c=>own(c.scale([.99855,1])).simplify(.018)).map(c=>{let p=c.toPolygons();c.delete();return p})
 }
+// Reeds Point Pub. Draw one half of the bow, mirror it, then cut the
+// colour regions from front to back to leave black keylines between them.
+let pubArt
+function drawPub(font){
+ const box=(x,y,w,h)=>path(x,y,[x+w,y],[x+w,y+h],[x,y+h])
+ const pair=c=>union(c,move(own(c.mirror([1,0])),1250,0))
+ const loop=path(555,176,[438,61,322,71,286,205],[244,355,396,309,555,266])
+ const fold=path(555,237,[453,195,314,202,304,274],[334,220,456,221,555,252])
+ const knot=off(box(601,170,48,85),25)
+ const tails=pair(path(195,482,[203,403,287,342,340,310],[516,290],
+   [420,344,335,414,291,514],[273,447],[253,449,212,468,195,482]))
+ const bow=union(knot,pair(diff(loop,fold)),diff(tails,off(pair(loop),15)))
+ const ribbon=path(131,995,[265,926,393,922,512,946],[596,963,654,963,738,946],
+   [857,922,985,926,1119,995],[1047,1054],[1070,1082,1094,1124,1098,1156],
+   [1043,1124,996,1115,958,1108],[777,1235,473,1235,292,1108],
+   [254,1115,207,1124,152,1156],[156,1124,180,1082,203,1054])
+ const sign=path(144,696,[144,687,147,685,156,684],[413,644,837,644,1094,684],
+   [1103,685,1106,687,1106,696],[1106,838],[1106,846,1102,849,1095,850],
+   [781,878,469,878,155,850],[148,849,144,846,144,838])
+ const border=off(sign,15)
+ const frame=disk(625,738,492,481)
+ const oval=disk(625,713,390,444)
+ const field=own(disk(625,704,339,327).intersect(box(200,350,850,385)))
+ const mast=union(box(625,308,16,112),box(610,325,46,11))
+ const wheelhouse=diff(union(box(560,402,140,35),path(574,429,[686,429],[678,465],[583,465])),
+   union(...Array.from({length:5},(_,i)=>box(568+i*25,412,17,17)),
+     path(586,438,[674,438],[669,456],[592,456])))
+ const hull=path(337,600,[351,582],[354,545],[463,545],[477,483],[536,483],[544,542],
+   [568,542],[575,567],[708,567],[720,524],[738,524],[740,484],[814,484],
+   [814,508],[835,508],[838,545],[886,545],[903,595],[922,609,904,638,881,620],
+   [865,607,857,605,850,605],[850,633],[706,624,661,582,536,616],[359,641],[338,621,330,612,337,600])
+ const ship=union(hull,wheelhouse,mast,box(803,414,11,99),box(493,458,286,12),
+   box(493,462,15,35),box(764,462,15,35),box(490,483,296,12),
+   box(580,463,102,25),box(410,512,71,10),...Array.from({length:4},(_,i)=>box(410+19*i,519,9,30)))
+ const mask=union(off(border,14),off(ribbon,15),off(bow,14),off(pair(loop),14))
+ const red=union(bow,ribbon,diff(frame,union(mask,off(oval,16))))
+ const blue=union(sign,diff(oval,union(mask,off(field,11),mast)))
+ const white=union(diff(border,sign),diff(field,union(off(border,14),ship)),
+   box(486,508,12,31),box(514,508,13,31))
+ const base=off(union(frame,border,ribbon,knot,pair(loop),tails,box(477,202,296,192)),16)
+ const label=letters(font,'Reeds Point Pub')
+ const title=move(scale(label.c,Math.min(901/label.w,130/label.h)),625,-760)
+ return [base,red,blue,white,title].map(c=>own(move(scale(c,70/1136),-625*70/1136,84*70/1136).simplify(.009)).toPolygons())
+}
 export function design(s,f,signFont,cut=false){
  clear()
- const ferry=s.vehicle==='Cable ferry',bus=s.vehicle==='School bus'
- const art=ferry?(ferryArt??=drawFerry()):bus?(busArt??=drawBus()):(truckArt??=drawTruck(signFont))
+ const pub=s.vehicle==='Reeds Point Pub',ferry=s.vehicle==='Cable ferry',bus=s.vehicle==='School bus'
+ const art=pub?(pubArt??=drawPub(signFont)):ferry?(ferryArt??=drawFerry()):bus?(busArt??=drawBus()):(truckArt??=drawTruck(signFont))
  let k=s.height/70,hole
  let [base,truck,tree,detail,ramp,ribs,trim]=art.map(p=>scale(cross(p),k))
  if(s.loop!='None'){
- let ribbon=s.loop=='Ribbon',r=ribbon?5.5:3.5,x=(ferry?90:55)*k,y=-(r-1.6+s.push)
+ let ribbon=s.loop=='Ribbon',r=ribbon?5.5:3.5,x=(pub?0:ferry?90:55)*k,y=(pub?4.5*k:0)-(r-1.6+s.push)
  let tab=disk(x,y,r);hole=disk(x,y,ribbon?2.5:1.5)
  // Carry the loop into the sloping crown even at maximum pull-out.
- if(bus||ferry){
+ if(bus||ferry||pub){
   const w=r-.5
   tab=union(tab,path(x-w,y,[x+w,y],[x+w,9*k],[x-w,9*k]))
  }
@@ -150,7 +194,7 @@ export function design(s,f,signFont,cut=false){
  truck=diff(truck,hole);tree=diff(tree,hole);detail=diff(detail,hole)
  }
  let word=s.mode=='None'?'':s.mode=='Name'?s.name.trim():s.mono.trim().toUpperCase().slice(0,s.style=='Single'?1:3)
- let plate,text,warn=''
+ let plate,text,outline,warn=''
  if(word){
  let m=letters(f,word),factor=s.size/63
  if(s.mode=='Monogram'){
@@ -159,7 +203,18 @@ export function design(s,f,signFont,cut=false){
  let c=move(scale(a.c,q),x+a.w*q/2,0);x+=a.w*q+s.spacing;return c})
  m=center(union(...items));text=m.c
  }else text=scale(m.c,Math.min((ferry?55:38)/m.w,10/m.h)*k*factor)
- if(ferry){
+ if(pub){
+ const line=center(off(scale(text,1.06),s.bold))
+ // Keep descenders and the black outline on the curved ribbon at every size.
+ const safe=off(truck,-.32*k)
+ let fit=Math.min(1,38*k/line.w,11.3*k/line.h)
+ for(let i=0;i<24;i++){
+  text=move(scale(line.c,fit),0,-60.4*k)
+  outline=off(text,.72*k)
+  if(diff(outline,safe).isEmpty())break
+  fit*=.95
+ }
+ }else if(ferry){
  const line=center(off(text,s.bold))
  text=move(scale(line.c,Math.min(1,55*k/line.w,10.8*k/line.h)),103.5*k,-59.6*k)
  }else if(bus){
@@ -185,7 +240,7 @@ export function design(s,f,signFont,cut=false){
  }
  let full=plate?union(base,plate):base
  let islands=full.decompose().map(own).sort((a,b)=>b.area()-a.area())
- if(islands.length>1)warn=(bus||ferry)?'Loose pieces in red. Tuck in the hanger.':'Loose pieces in red. Move the name closer, widen the plate or tuck in the hanger.'
+ if(islands.length>1)warn=(bus||ferry||pub)?'Loose pieces in red. Tuck in the hanger.':'Loose pieces in red. Move the name closer, widen the plate or tuck in the hanger.'
  const {min:[x,y],max:[a,b]}=full.bounds(),width=a-x,height=b-y,parts=[]
  let half=cut?path(x-2,-b-2,[(x+a)/2,-b-2],[(x+a)/2,-y+2],[x-2,-y+2]):null
  function add(key,title,c,z,h){
@@ -195,15 +250,17 @@ export function design(s,f,signFont,cut=false){
  let slot=+s[key]
  parts.push({key,title,slot,color:s['c'+slot],z,h,paths:move(c,-(a+x)/2,0).toPolygons()})
  }
- add('base',ferry?'Outline and backing':'Base and tires',base,0,3)
+ add('base',pub?'Outline and ferry':ferry?'Outline and backing':'Base and tires',base,0,3)
  add('plate','Name plate',plate,0,4)
- add('truck',s.vehicle,truck,3,1)
- add('ramp','Loading ramps',ramp,3,1)
- add('tree',ferry?'Wreath':'Tree',tree,3,1)
- add('detail',ferry?'Wheelhouse and rails':'Trim and lettering',detail,3,1)
+ add('truck',pub?'Bow and ribbon':s.vehicle,truck,3,1)
+ if(!pub)add('ramp','Loading ramps',ramp,3,1)
+ add('tree',pub?'Oval and banner':ferry?'Wreath':'Tree',tree,3,1)
+ add('detail',pub?'Background and border':ferry?'Wheelhouse and rails':'Trim and lettering',detail,3,1)
+ if(pub)add('detail','Reeds Point Pub',ramp,4,.6)
  add('ramp','Ramp ribs',ribs,4,.6)
  add('truck','Hull trim',trim,4,.6)
- add('text','Name',text,4,s.top)
+ add('base','Name outline',outline,4,.4)
+ add('text','Name',text,pub?4.4:4,s.top)
  const bed=bedSize(s),bedError=!bed?'Enter bed dimensions from 1 to 5000 mm.':width>bed.width||height>bed.depth?'Ornament exceeds the bed. Reduce its size or select a larger bed.':''
  return {vehicle:s.vehicle,cut,bed,bedError,parts,width,height,cy:(b+y)/2,z:Math.max(...parts.map(p=>p.z+p.h)),warn,loose:islands.slice(1).flatMap(c=>move(c,-(a+x)/2,0).toPolygons()),palette:Array.from({length:Math.max(...parts.map(p=>p.slot))},(_,i)=>s['c'+(i+1)].toUpperCase())}
 }
@@ -260,7 +317,7 @@ export function bySlot(model){
  const files={}
  for(let slot of new Set(model.parts.map(p=>p.slot))){
  let parts=model.parts.filter(p=>p.slot==slot)
- files[model.vehicle.replace(' ','-')+'-slot-'+slot+'-'+model.palette[slot-1].slice(1)+'.stl']=output({...model,parts},true)
+ files[model.vehicle.replaceAll(' ','-')+'-slot-'+slot+'-'+model.palette[slot-1].slice(1)+'.stl']=output({...model,parts},true)
  }
  return zipSync(files)
 }

@@ -20,7 +20,19 @@ const defaults={
  'Cable ferry':{c3:'#93253b',truck:3,text:4}
 }
 
+const pub='Reeds Point Pub'
+const pubDefaults={height:85,c1:'#171717',c2:'#103fa4',c3:'#ed101a',c4:'#ffffff',base:1,tree:2,truck:3,detail:4,text:4}
+const snapshot=s=>Object.fromEntries(Object.keys(pubDefaults).map(k=>[k,s[k]]))
+
 export function switchVehicle(s,vehicle){
+ if(s.vehicle===vehicle)return s
+ if(vehicle===pub){
+  return {...s,...(s.pubSettings||pubDefaults),vehicle,returnTo:{vehicle:s.vehicle,...snapshot(s)}}
+ }
+ if(s.vehicle===pub){
+  const {returnTo,...rest}=s
+  return switchVehicle({...rest,...returnTo,pubSettings:snapshot(s)},vehicle)
+ }
  if(vehicle===s.vehicle || !Object.hasOwn(defaults,vehicle))return s
  const {c3,truck,text}=s
  const finishes={...s.finishes}
