@@ -1,6 +1,6 @@
 import {colorProject} from './project'
 import {start,design,output,bySlot,font} from './model'
-import {initial} from './settings'
+import {initial,switchVehicle} from './settings'
 import P from './pacifico.woff'
 import L from './lobster.woff'
 import fs from 'node:fs'
@@ -14,7 +14,7 @@ import {unzipSync,strFromU8} from 'fflate'
 import catalog from './fonts'
 import assert from 'node:assert/strict'
 async function startFonts(){
- const draw=(changes={},f=font(P))=>design({...initial,...changes},f,font(L))
+ const draw=(changes={},f=font(P))=>design({...initial,...changes},f,font(changes.vehicle==='School bus'?catalog['Lilita One']:L))
  let model=draw(); assert.equal(initial.name,'James')
  for(const [file,changes] of [['default',{}],['custom',{c1:'#001122',c2:'#AD34AC',c3:'#3B4FB1',c4:'#B08935',c5:'#1C7A27',c6:'#F7E5CA',text:6,plate:5,tree:3,truck:2}]]){
   const m=draw(changes),bytes=colorProject(m)
@@ -27,6 +27,25 @@ async function startFonts(){
   assert(!Object.keys(archive).some(n=>n.includes('preset')))
   fs.writeFileSync('test-'+file+'.3mf',bytes)
  }
+ const bus=switchVehicle(initial,'School bus')
+ const custom={...bus,c3:'#123456',truck:5,name:'Taylor'}
+ const truck=switchVehicle(custom,'Truck')
+ assert.equal(truck.c3,initial.c3)
+ assert.equal(truck.truck,3)
+ assert.equal(truck.name,'Taylor')
+ assert.deepEqual(switchVehicle(truck,'School bus'),custom)
+ for(const height of [45,70,110])for(const loop of ['None','Ornament','Ribbon']){
+  for(const push of [-3,0,3])assert.equal(draw({...bus,height,loop,push}).warn,'')
+ }
+ const school=draw(bus)
+ assert.deepEqual(school.palette,['#1D1D1D','#289214','#FFC329','#FEFEFE'])
+ assert.equal(school.parts.find(p=>p.title==='School bus').slot,3)
+ assert(!school.bedError)
+ assert(!draw({...bus,mode:'Monogram'}).warn)
+ assert(!draw({...bus,mode:'None'}).warn)
+ fs.writeFileSync('test-bus.3mf',colorProject(school))
+ fs.writeFileSync('test-bus.stl',output(school,true))
+ fs.writeFileSync('test-bus.zip',bySlot(school))
  const slotModel=draw({text:5,plate:6})
  const readModel=byNumber=>strFromU8(unzipSync(output(slotModel,false,byNumber))['3D/3dmodel.model'])
  assert(!readModel(false).includes('paint_color'))

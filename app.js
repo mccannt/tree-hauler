@@ -1,9 +1,9 @@
 import {profiles,defaults,colorProject} from './project'
 import {start,font,design,output,bySlot} from './model'
-import {initial} from './settings'
+import {initial,switchVehicle} from './settings'
 import {paint} from './draw'
 import catalog from './fonts'
-import {Sun,Moon,createElement,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
+import {Truck,Bus,Sun,Moon,createElement,Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers} from 'lucide'
 const icons={Download,BookOpen,Box,Undo2,Redo2,Mouse,Minus,Plus,Grid2x2,RotateCcw,Type,Upload,FlipVertical2,Slice,Maximize,Sparkles,Palette,Ruler,ChevronDown,CircleDot,X,Snowflake,Heart,Star,Ban,Layers}
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog')
 function refreshTheme(){
@@ -48,10 +48,11 @@ $('samples').onclick=()=>{
  }
 }
 const keys={base:'Base and tires',truck:'Truck',tree:'Tree',detail:'Trim and lettering',text:'Name',plate:'Name plate'}
-const groups={mode:['modes','Name','Monogram','None'],style:['styles','Classic','Block','Single'],loop:['loops','Ornament','Ribbon','None']}
+const groups={vehicle:['vehicles','Truck','School bus'],mode:['modes','Name','Monogram','None'],style:['styles','Classic','Block','Single'],loop:['loops','Ornament','Ribbon','None']}
 for(let [key,[box,...names]] of Object.entries(groups)){
  for(let name of names){
  let b=document.createElement('button');b.textContent=name;b.value=name
+ if(key=='vehicle')b.prepend(createElement(name=='Truck'?Truck:Bus))
  if(key=='loop'&&name!='None')b.innerHTML+='<small>'+(name=='Ribbon'?'11 · 5 mm hole':'7 · 3 mm hole')+'</small>'
  b.onclick=()=>edit(key,name);$(box).append(b)
  }}
@@ -76,7 +77,7 @@ slider('extras','dx','Left / right',-45,45,.5)
 slider('extras','dy','Up / down',-90,20,.5)
 slider('extras','margin','Name plate',0,3,.1)
 slider('extras','bold','Thicken',0,.6,.05)
-slider('sizing','height','Truck height',45,110)
+slider('sizing','height','Body height',45,110)
 slider('sizing','top','Text layer',.4,4,.1)
 slider('holes','push','In / out',-3,3,.1)
 const fmt=n=>s.unit=='mm'?+n.toFixed(2)+' mm':+(n/25.4).toFixed(3)+' in'
@@ -86,6 +87,8 @@ canvas.parentElement.classList.toggle('studio', $('showBed').checked)
 $('bedView').querySelector('span').textContent=closeUp?'Fit bed':'Close-up'
 if(model)paint(canvas,model,x,y,zoom,$('showBed').checked,closeUp,framing);$('zoom').textContent=Math.round(zoom*100)+'%'}
 function refresh(){
+keys.truck=s.vehicle
+$('picktruck').parentElement.firstChild.textContent=s.vehicle
 for(let [key,val] of Object.entries(s)){
 let el=$(key);if(!el)continue
 if(el.type=='number'&&document.activeElement===el&&el.value===String(val))continue
@@ -113,14 +116,14 @@ $('bedStatus').textContent=model.bedError||(fmt(b.width)+' × '+fmt(b.depth)+' �
 $('bedStatus').classList.toggle('invalid',!!model.bedError)
 $('notice').textContent=model.bedError||model.warn;$('export').disabled=!!model.bedError;draw()
 }catch(e){$('notice').textContent=e.message||'Try another font.';$('export').disabled=true;console.error(e)}}
-function build(slice){return design(s,fonts.get(s.type).parsed,fonts.get('Lobster').parsed,slice)}
+function build(slice){return design(s,fonts.get(s.type).parsed,fonts.get(s.vehicle==='Truck'?'Lobster':'Lilita One').parsed,slice)}
 let last='',time=0
 function edit(key,value){
 if(key.startsWith('bed')||key==='reset'){closeUp=false;framing={tilt:x,yaw:y};zoom=1}
 if(key==last&&Date.now()-time<650&&['dx','dy','margin','spacing','size','name','mono','bold','height','top','push','bedWidth','bedDepth','c1','c2','c3','c4','c5','c6'].includes(key)){}else back.push(s)
 if(back.length>100)back.shift()
 time=Date.now();last=key;forward.length=0
-s=key=='reset'?{...initial}:{...s,[key]:value};refresh()}
+s=key=='vehicle'?switchVehicle(s,value):key=='reset'?{...initial}:{...s,[key]:value};refresh()}
 for(let key in s)if($(key))$(key).oninput=e=>{let t=e.target;edit(key,t.type=='checkbox'?t.checked:t.type=='range'?+t.value:t.value)}
 $('reset').onclick=()=>{edit('reset');$('home').click()}
 $('undo').onclick=()=>{last='';forward.push(s);s=back.pop();refresh()}
@@ -185,7 +188,7 @@ $('dimensions').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('dimensions').c
 new ResizeObserver(draw).observe(canvas)
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
 $('close').onclick=()=>dialog.close()
-$('guide').onclick=()=>modal('Printing your truck','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. Move the name up or widen its backing until it touches the truck.</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
+$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. Move the name up or widen its backing until it touches the truck.</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
 function layers(m){return m?m.parts.map(p=>'<div class="row field"><span style="border:1px solid #0002;width:18px;height:18px;border-radius:50%;background:'+p.color+'"></span>'+p.title.replace('Border and decorations','Border')+' <small>'+p.color.toUpperCase()+'</small><span class=push>'+p.z.toFixed(1)+' – '+(p.z+p.h).toFixed(1)+' mm</span></div>').join(''):''}
 let remember=false
 $('export').onclick=()=>{
@@ -219,7 +222,7 @@ let saved={}
  $('save').onclick=()=>{try{
  let a=document.createElement('a')
  let label=s.mode=='None'?'':s.mode=='Name'?s.name:s.mono
- a.download=(label.trim().replace(/[^\p{L}\d -]/gu,'')||'Farm-Fresh')+(format=='multi'&&$('handling').value=='slots'?'-Truck-Slots.':'-Truck.')+formats[format].toLowerCase()
+ a.download=(label.trim().replace(/[^\p{L}\d -]/gu,'')||'Tree-Hauler')+'-'+s.vehicle.replace(' ','-')+(format=='multi'&&$('handling').value=='slots'?'-Slots.':'.')+formats[format].toLowerCase()
  const project=format=='multi'&&$('handling').value=='project'
  const machine=$('machine').value,process=$('process').value
  let bytes=project?colorProject(m,machine,process):format=='separate'?bySlot(m):output(m,format=='single',$('handling').value=='slots')

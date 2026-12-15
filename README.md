@@ -2,6 +2,8 @@
 
 [Open Tree Hauler](https://mccannt.github.io/tree-hauler/) or download docs/index.html and open it in a modern browser. It works offline. No account is required. The printable truck is an independent vector drawing modeled after the Farm Fresh truck preview. Its default size with James is 90.5 × 83.2 × 5 mm.
 
+Choose Truck or School bus under Ornament type. The bus carries a decorated fir on the roof and uses black, green, yellow and white by default. Switching keeps the name and sizing, with separate slot 3 colours and body assignments for each vehicle.
+
 Use Name, Monogram or None. Preview fonts shows your own text in the bundled fonts. The upload button accepts static TTF, OTF and WOFF files. An uploaded font stays in memory for this session. Adjust lettering changes size, position, weight and the backing around the text.
 
 Tap a part to assign its filament slot. Change a swatch to recolor every part using that slot. Drag to rotate, pinch or scroll to zoom. The top toolbar flips the model, shows a cross-section and expands the preview. Tap the dimensions to switch units. Exports always include the entire model.

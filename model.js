@@ -39,7 +39,35 @@ function center(c){
 // Truck profile in millimeters, measured down from the tree tip.
 const path=(x,y,...seg)=>cross([solid(curves([{type:'M',x,y},...seg.map(p=>p.length==2?{type:'L',x:p[0],y:p[1]}:{type:'C',x1:p[0],y1:p[1],x2:p[2],y2:p[3],x:p[4],y:p[5]})])[0].map(([x,y])=>[x,-y]))])
 const disk=(x,y,r,h=r,angle=0)=>cross([oval(x,-y,r,h,angle)])
-let art
+// Side profile in mm. Each inlay occupies the same 3–4 mm layer.
+function drawBus(font){
+ const round=(x,y,w,h,r)=>off(path(x+r,y+r,[x+w-r,y+r],[x+w-r,y+h-r],[x+r,y+h-r]),r)
+ const body=path(3,55,[3,45],[3,40,6,39,16,38],[21,27],[22,24,25,24,29,24],[99,24],[106,24,108,27,108,34],[108,56],[106,58],[5,58])
+ const tires=union(disk(20,59,11),disk(90,59,11))
+ const hubs=union(disk(20,59,6),disk(90,59,6))
+ const caps=union(disk(20,59,3.1),disk(90,59,3.1))
+ const arches=own(diff(off(tires,3.3),off(tires,1)).intersect(body))
+ const glass=union(path(20,38,[24,29],[25,28,26,28,27,28],[32,28],[32,39],[21,39],[20,39,20,39,20,38]),
+   ...Array.from({length:6},(_,i)=>round(36+i*11.6,28,9.3,11,1.4)))
+ const bumpers=union(round(1,53,7,4,1.3),round(102,53,8,4,1.3))
+ const lights=union(disk(7,46,2.25),round(103,41,3,6,1))
+ const label=letters(font,'SCHOOL BUS')
+ const ink=move(scale(label.c,Math.min(41/label.w,6/label.h)),55,-48.3)
+ const stripes=union(round(17,42,83,1.7,.65),round(31,53,48,1.7,.65))
+ const paint=diff(body,union(off(glass,1.25),off(tires,4.3),off(bumpers,1),off(lights,.9),ink,stripes))
+ const fir=path(15,16,[22,14,31,11,38,6],[42,3,44,6,40,10],
+   [47,8,53,5,58,2],[63,-1,65,2,61,7],[70,6,77,3,83,1],[90,-1,87,5,84,9],
+   [88,13,88,18,84,22],[24,22],[18,22,11,19,15,16])
+ const baubles=union(disk(30,16.8,1.85),disk(50,13,2),disk(68,17.5,2),disk(79,8.7,1.9))
+ const branches=union(path(39,22,[43,20,46,17,46,14],[47,17,45,20,43,22]),
+   path(58,22,[61,18,62,14,61,11],[64,14,64,18,62,22]))
+ const green=diff(fir,union(off(baubles,.85),branches))
+ const trim=union(caps,glass,arches,bumpers,lights,baubles)
+ const yellow=union(paint,diff(hubs,off(caps,.95)))
+ const base=union(tires,off(union(body,bumpers,fir),2),round(80,12,18,7,1.8))
+ return [base,yellow,green,trim].map(c=>own(c.simplify(.015)).toPolygons())
+}
+let truckArt,busArt
 function drawTruck(font){
  const cab=path(7,49,[8,36,14,30,24,31],[29,20,30,17,39,17],[46,17],[50,17,52,19,52,24],[52,52],[7,52])
  const window=path(30,31,[33,24,34,21,38,21],[45,21],[47,21,47.5,22,47.5,23.5],[47.5,31],[47.5,32.5,47,33,45,33],[31,33],[29,33,29.5,32,30,31])
@@ -63,12 +91,18 @@ function drawTruck(font){
 }
 export function design(s,f,signFont,cut=false){
  clear()
- if(!art)art=drawTruck(signFont)
+ const bus=s.vehicle==='School bus',centerX=bus?55:44
+ const art=bus?(busArt??=drawBus(signFont)):(truckArt??=drawTruck(signFont))
  let k=s.height/70,hole
  let [base,truck,tree,detail]=art.map(p=>scale(cross(p),k))
  if(s.loop!='None'){
  let ribbon=s.loop=='Ribbon',r=ribbon?5.5:3.5,x=55*k,y=-(r-1.6+s.push)
  let tab=disk(x,y,r);hole=disk(x,y,ribbon?2.5:1.5)
+ // Carry the loop into the sloping crown even at maximum pull-out.
+ if(bus){
+  const w=r-.5
+  tab=union(tab,path(x-w,y,[x+w,y],[x+w,9*k],[x-w,9*k]))
+ }
  base=diff(union(base,tab),hole)
  truck=diff(truck,hole);tree=diff(tree,hole);detail=diff(detail,hole)
  }
@@ -82,13 +116,13 @@ export function design(s,f,signFont,cut=false){
  let c=move(scale(a.c,q),x+a.w*q/2,0);x+=a.w*q+s.spacing;return c})
  m=center(union(...items));text=m.c
  }else text=scale(m.c,Math.min(38/m.w,10/m.h)*k*factor)
- text=move(off(text,s.bold),44*k+s.dx,-62.2*k-center(text).h/2-s.dy)
+ text=move(off(text,s.bold),centerX*k+s.dx,-62.2*k-center(text).h/2-s.dy)
  plate=off(text,s.margin)
  if(hole){plate=diff(plate,hole);text=diff(text,hole)}
  // Recess a short tongue under the running board for centered plates.
  if(s.margin>0 && Math.abs(s.dx)<6*k && s.dy<=0 && s.dy>=-6*k){
  const tab=scale(path(37,56,[51,56],[47,60,50,66,47,66],[41,66],[38,66,41,60,37,56]),k)
- base=union(base,tab)
+ base=union(base,move(tab,(centerX-44)*k,0))
  }
  truck=diff(truck,plate);tree=diff(tree,plate);detail=diff(detail,plate)
  base=diff(base,plate)
@@ -107,12 +141,12 @@ export function design(s,f,signFont,cut=false){
  }
  add('base','Base and tires',base,0,3)
  add('plate','Name plate',plate,0,4)
- add('truck','Truck',truck,3,1)
+ add('truck',s.vehicle,truck,3,1)
  add('tree','Tree',tree,3,1)
  add('detail','Trim and lettering',detail,3,1)
  add('text','Name',text,4,s.top)
  const bed=bedSize(s),bedError=!bed?'Enter bed dimensions from 1 to 5000 mm.':width>bed.width||height>bed.depth?'Ornament exceeds the bed. Reduce its size or select a larger bed.':''
- return {cut,bed,bedError,parts,width,height,cy:(b+y)/2,z:text?4+s.top:4,warn,loose:islands.slice(1).flatMap(c=>move(c,-(a+x)/2,0).toPolygons()),palette:Array.from({length:Math.max(...parts.map(p=>p.slot))},(_,i)=>s['c'+(i+1)].toUpperCase())}
+ return {vehicle:s.vehicle,cut,bed,bedError,parts,width,height,cy:(b+y)/2,z:text?4+s.top:4,warn,loose:islands.slice(1).flatMap(c=>move(c,-(a+x)/2,0).toPolygons()),palette:Array.from({length:Math.max(...parts.map(p=>p.slot))},(_,i)=>s['c'+(i+1)].toUpperCase())}
 }
 function meshed(m){
 if(m.status()!='NoError'||m.isEmpty())throw Error('Could not build this shape. Try a different font.')
@@ -160,14 +194,14 @@ return zipSync({
 'Metadata/thumbnail.png':preview,
 '[Content_Types].xml':xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="application/xml"/></Types>'),
 '_rels/.rels':xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/><Relationship Target="/Metadata/thumbnail.png" Id="rel1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/></Relationships>'),
-'3D/3dmodel.model':xml('<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02"><metadata name="Application">Tree Hauler</metadata><metadata name="Designer">Tree Hauler</metadata><resources><m:colorgroup id="9">'+colors+'</m:colorgroup>'+objects+'<object id="10" type="model" name="Truck ornament"><components>'+components+'</components></object></resources><build><item objectid="10" transform="1 0 0 0 1 0 0 0 1 0 '+(-model.cy)+' 0"/></build></model>'),
-'Metadata/model_settings.config':xml('<config><object id="10"><metadata key="name" value="Truck ornament"/><metadata key="extruder" value="1"/>'+config+'</object></config>')})
+'3D/3dmodel.model':xml('<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02"><metadata name="Application">Tree Hauler</metadata><metadata name="Designer">Tree Hauler</metadata><resources><m:colorgroup id="9">'+colors+'</m:colorgroup>'+objects+'<object id="10" type="model" name="'+model.vehicle+' ornament"><components>'+components+'</components></object></resources><build><item objectid="10" transform="1 0 0 0 1 0 0 0 1 0 '+(-model.cy)+' 0"/></build></model>'),
+'Metadata/model_settings.config':xml('<config><object id="10"><metadata key="name" value="'+model.vehicle+' ornament"/><metadata key="extruder" value="1"/>'+config+'</object></config>')})
 }finally{clear()}}
 export function bySlot(model){
  const files={}
  for(let slot of new Set(model.parts.map(p=>p.slot))){
  let parts=model.parts.filter(p=>p.slot==slot)
- files['Truck-slot-'+slot+'-'+model.palette[slot-1].slice(1)+'.stl']=output({...model,parts},true)
+ files[model.vehicle.replace(' ','-')+'-slot-'+slot+'-'+model.palette[slot-1].slice(1)+'.stl']=output({...model,parts},true)
  }
  return zipSync(files)
 }
