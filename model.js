@@ -40,7 +40,7 @@ function center(c){
 const path=(x,y,...seg)=>cross([solid(curves([{type:'M',x,y},...seg.map(p=>p.length==2?{type:'L',x:p[0],y:p[1]}:{type:'C',x1:p[0],y1:p[1],x2:p[2],y2:p[3],x:p[4],y:p[5]})])[0].map(([x,y])=>[x,-y]))])
 const disk=(x,y,r,h=r,angle=0)=>cross([oval(x,-y,r,h,angle)])
 // Side profile in mm. Each inlay occupies the same 3–4 mm layer.
-function drawBus(font){
+function drawBus(){
  const round=(x,y,w,h,r)=>off(path(x+r,y+r,[x+w-r,y+r],[x+w-r,y+h-r],[x+r,y+h-r]),r)
  const body=path(3,55,[3,45],[3,40,6,39,16,38],[21,27],[22,24,25,24,29,24],[99,24],[106,24,108,27,108,34],[108,56],[106,58],[5,58])
  const tires=union(disk(20,59,11),disk(90,59,11))
@@ -51,10 +51,8 @@ function drawBus(font){
    ...Array.from({length:6},(_,i)=>round(36+i*11.6,28,9.3,11,1.4)))
  const bumpers=union(round(1,53,7,4,1.3),round(102,53,8,4,1.3))
  const lights=union(disk(7,46,2.25),round(103,41,3,6,1))
- const label=letters(font,'SCHOOL BUS')
- const ink=move(scale(label.c,Math.min(41/label.w,6/label.h)),55,-48.3)
- const stripes=union(round(17,42,83,1.7,.65),round(31,53,48,1.7,.65))
- const paint=diff(body,union(off(glass,1.25),off(tires,4.3),off(bumpers,1),off(lights,.9),ink,stripes))
+ const stripes=union(round(17,41.5,83,1.7,.65),round(31,55.5,48,1.7,.65))
+ const paint=diff(body,union(off(glass,1.25),off(tires,4.3),off(bumpers,1),off(lights,.9),stripes))
  const fir=path(15,16,[22,14,31,11,38,6],[42,3,44,6,40,10],
    [47,8,53,5,58,2],[63,-1,65,2,61,7],[70,6,77,3,83,1],[90,-1,87,5,84,9],
    [88,13,88,18,84,22],[24,22],[18,22,11,19,15,16])
@@ -91,8 +89,8 @@ function drawTruck(font){
 }
 export function design(s,f,signFont,cut=false){
  clear()
- const bus=s.vehicle==='School bus',centerX=bus?55:44
- const art=bus?(busArt??=drawBus(signFont)):(truckArt??=drawTruck(signFont))
+ const bus=s.vehicle==='School bus'
+ const art=bus?(busArt??=drawBus()):(truckArt??=drawTruck(signFont))
  let k=s.height/70,hole
  let [base,truck,tree,detail]=art.map(p=>scale(cross(p),k))
  if(s.loop!='None'){
@@ -116,16 +114,26 @@ export function design(s,f,signFont,cut=false){
  let c=move(scale(a.c,q),x+a.w*q/2,0);x+=a.w*q+s.spacing;return c})
  m=center(union(...items));text=m.c
  }else text=scale(m.c,Math.min(38/m.w,10/m.h)*k*factor)
- text=move(off(text,s.bold),centerX*k+s.dx,-62.2*k-center(text).h/2-s.dy)
+ if(bus){
+ // The clear panel between the arches and stripes spans x=35.3–74.7, y=43.2–55.5.
+ const line=center(off(text,s.bold))
+ const fit=Math.min(1,38*k/line.w,11*k/line.h)
+ text=move(scale(line.c,fit),55*k,-49.35*k)
+ }else{
+ text=move(off(text,s.bold),44*k+s.dx,-62.2*k-center(text).h/2-s.dy)
  plate=off(text,s.margin)
  if(hole){plate=diff(plate,hole);text=diff(text,hole)}
  // Recess a short tongue under the running board for centered plates.
  if(s.margin>0 && Math.abs(s.dx)<6*k && s.dy<=0 && s.dy>=-6*k){
  const tab=scale(path(37,56,[51,56],[47,60,50,66,47,66],[41,66],[38,66,41,60,37,56]),k)
- base=union(base,move(tab,(centerX-44)*k,0))
+ base=union(base,tab)
  }
  truck=diff(truck,plate);tree=diff(tree,plate);detail=diff(detail,plate)
  base=diff(base,plate)
+ }
+ }else if(bus && s.mode==='None'){
+ const label=letters(signFont,'SCHOOL BUS')
+ truck=diff(truck,move(scale(label.c,Math.min(37/label.w,7/label.h)*k),55*k,-49.35*k))
  }
  let full=plate?union(base,plate):base
  let islands=full.decompose().map(own).sort((a,b)=>b.area()-a.area())

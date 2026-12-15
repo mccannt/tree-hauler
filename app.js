@@ -87,6 +87,8 @@ canvas.parentElement.classList.toggle('studio', $('showBed').checked)
 $('bedView').querySelector('span').textContent=closeUp?'Fit bed':'Close-up'
 if(model)paint(canvas,model,x,y,zoom,$('showBed').checked,closeUp,framing);$('zoom').textContent=Math.round(zoom*100)+'%'}
 function refresh(){
+const bus=s.vehicle==='School bus'
+for(const id of ['dx','dy','margin','pickplate'])$(id).parentElement.hidden=bus
 keys.truck=s.vehicle
 $('picktruck').parentElement.firstChild.textContent=s.vehicle
 for(let [key,val] of Object.entries(s)){
@@ -188,7 +190,7 @@ $('dimensions').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('dimensions').c
 new ResizeObserver(draw).observe(canvas)
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;dialog.showModal()}
 $('close').onclick=()=>dialog.close()
-$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. Move the name up or widen its backing until it touches the truck.</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
+$('guide').onclick=()=>modal('Printing your ornament','<p>Tap any part to assign a filament. Each grid square is 10 mm. Tap the dimensions to switch units. The half view only affects inspection.</p><ol><li>Check for loose red pieces. '+(s.vehicle==='Truck'?'Move the name up or widen its backing until it touches the truck.':'The lettering fits automatically between the wheels. Check the smallest strokes before printing.')+'</li><li>For automatic colors, select the matching printer, nozzle and system process in Export. Open the downloaded 3MF as a project. Geometry-only import discards the project palette. Check the filament assignments before slicing.</li><li>For separate STLs, unzip and import all files together as parts of one object. Keep their original positions.</li><li>Check thin lettering and the hanger in the sliced preview.</li></ol>')
 function layers(m){return m?m.parts.map(p=>'<div class="row field"><span style="border:1px solid #0002;width:18px;height:18px;border-radius:50%;background:'+p.color+'"></span>'+p.title.replace('Border and decorations','Border')+' <small>'+p.color.toUpperCase()+'</small><span class=push>'+p.z.toFixed(1)+' – '+(p.z+p.h).toFixed(1)+' mm</span></div>').join(''):''}
 let remember=false
 $('export').onclick=()=>{
@@ -236,4 +238,4 @@ let saved={}
  }catch{if(remember){$('error').textContent='Downloaded. Browser storage is unavailable.';return}}
  dialog.close()
  }catch(e){$('error').textContent=e.message}}}
-start().then(()=>{try{if(localStorage.truckPrefs){s={...s,...JSON.parse(localStorage.truckPrefs)};remember=true}}catch{}refresh()}).catch(e=>$('notice').textContent=e.message)
+start().then(()=>{try{if(localStorage.truckPrefs){const prefs=JSON.parse(localStorage.truckPrefs);s={...switchVehicle(initial,prefs.vehicle||'Truck'),...prefs};remember=true}}catch{}refresh()}).catch(e=>$('notice').textContent=e.message)

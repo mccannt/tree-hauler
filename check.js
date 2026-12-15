@@ -41,6 +41,19 @@ async function startFonts(){
  assert.deepEqual(school.palette,['#1D1D1D','#289214','#FFC329','#FEFEFE'])
  assert.equal(school.parts.find(p=>p.title==='School bus').slot,3)
  assert(!school.bedError)
+ assert.equal(school.parts.find(p=>p.key==='text').slot,1)
+ assert.equal(truck.text,4)
+ for(const variation of [{},{name:'A'},{name:'ChristopherLee',bold:.6,size:150,height:45},{mode:'Monogram',height:110,spacing:10}]){
+  const m=draw({...bus,...variation,dx:45,dy:20}),k=(variation.height||70)/70
+  assert(!m.parts.some(p=>p.key==='plate'))
+  const points=m.parts.find(p=>p.key==='text').paths.flat()
+  assert(points.every(([x,y])=>Math.abs(x+.5*k)<=19.01*k && Math.abs(y+49.35*k)<=5.51*k))
+  assert(!m.warn)
+ }
+ const plain=draw({...bus,mode:'None'})
+ assert(!plain.parts.some(p=>p.key==='text'))
+ assert.equal(plain.height,school.height)
+ assert(plain.parts.find(p=>p.key==='truck').paths.length>school.parts.find(p=>p.key==='truck').paths.length)
  assert(!draw({...bus,mode:'Monogram'}).warn)
  assert(!draw({...bus,mode:'None'}).warn)
  fs.writeFileSync('test-bus.3mf',colorProject(school))
